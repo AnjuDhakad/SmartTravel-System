@@ -2564,3 +2564,98 @@ footer strong {
         grid-template-columns: repeat(2, 1fr);
     }
 }
+/* ---------- Train vs Flight comparison ---------- */
+.wrap .tf-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.wrap .tf-tabs a {
+    padding: 8px 14px;
+    border: 1px solid var(--compare-line);
+    border-radius: 99px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--compare-brand-dark);
+    background: var(--compare-card);
+    text-decoration: none;
+}
+
+.wrap .tf-tabs a.active {
+    background: var(--compare-brand);
+    border-color: var(--compare-brand);
+    color: #fff;
+}
+
+.wrap .tf-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.wrap .tf-side h3 {
+    margin: 0 0 6px;
+}
+
+.wrap .tf-side.tf-winner {
+    border: 2px solid var(--compare-good);
+}
+
+.wrap .tf-book {
+    display: inline-block;
+    margin-top: 6px;
+    font-weight: 600;
+    color: var(--compare-brand-dark);
+}
+
+.wrap td.tf-win {
+    font-weight: 700;
+    color: var(--compare-good);
+}
+
+.wrap .tf-time {
+    margin-bottom: 16px;
+}
+
+.wrap .tf-time-head {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.wrap .tf-stack {
+    display: flex;
+    height: 14px;
+    background: var(--compare-line);
+    border-radius: 99px;
+    overflow: hidden;
+}
+
+.wrap .tf-stack i {
+    display: block;
+    height: 100%;
+}
+
+.wrap .tf-stack i.ride,
+.wrap .dot.ride {
+    background: var(--compare-good);
+}
+
+.wrap .tf-stack i.wait,
+.wrap .dot.wait {
+    background: #d9a441;
+}
+
+.wrap .dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 4px;
+}
+
+.wrap .tf-live {
+    margin: 6px 0 12px;
+    padding-left: 20px;
+}

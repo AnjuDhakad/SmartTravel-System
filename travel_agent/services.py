@@ -171,7 +171,7 @@ def process_travel_request(message, previous_city=None):
             context_city=previous_city,
         )
 
-    # Step 1: let Groq understand the message (any language).
+    
     try:
         understood = understand_message(message, previous_city)
     except TravelAPIError as exc:
@@ -184,7 +184,7 @@ def process_travel_request(message, previous_city=None):
     destination = understood["destination"]
     transport = _requested_transport(message, understood["transport"])
 
-    # Collect every city name the user mentioned, without repeats.
+   
     city_names = []
     seen_cities = set()
     for name in (source, destination, understood["city"]):
@@ -194,7 +194,7 @@ def process_travel_request(message, previous_city=None):
 
     wants_place_info = any(i in intents for i in ("hotel", "places", "booking"))
 
-    # Step 2: follow-up messages with no city use the previous city.
+    
     if not city_names and previous_city:
         if "route" in intents:
             return _make_result(
@@ -231,7 +231,7 @@ def process_travel_request(message, previous_city=None):
             reply, intents, success=success, context_city=previous_city
         )
 
-    # Step 3: decide the source and destination.
+    
     if not (source and destination):
         if "route" in intents and len(city_names) == 1 and previous_city:
             if city_names[0].casefold() != previous_city.casefold():
@@ -297,7 +297,7 @@ def process_travel_request(message, previous_city=None):
                 "What city would you like to travel to?"
             )
 
-    # Step 4: fetch hotels / attractions from the places API.
+    
     city_lookup = None
     if "hotel" in intents or "places" in intents:
         city_lookup = find_city(destination_city)
@@ -351,7 +351,7 @@ def process_travel_request(message, previous_city=None):
     if "greeting" in intents and not messages:
         messages.append("Hello! Where would you like to go?")
 
-    # A city that could not be found is the only failure at this point.
+    
     success = not (city_lookup and not city_lookup["found"])
 
     return _make_result(

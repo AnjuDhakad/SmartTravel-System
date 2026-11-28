@@ -10,9 +10,6 @@ def home(request):
 
 
 def signup_view(request):
-    if request.user.is_authenticated:
-        return redirect('dashboard')
-
     if request.method == 'POST':
         name = request.POST.get('name', '').strip()
         username = request.POST.get('username', '').strip()
@@ -48,6 +45,7 @@ def signup_view(request):
                         first_name=name
                     )
 
+                logout(request)
                 messages.success(
                     request,
                     'Account created successfully. Please log in.'

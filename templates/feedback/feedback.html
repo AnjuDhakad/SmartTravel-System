@@ -1,0 +1,528 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Feedback & Ratings | SmartTravel{% endblock %}
+{% block page_heading %}Feedback & Ratings{% endblock %}
+
+{% block extra_css %}
+<style>
+    .back-dashboard {
+        margin-bottom: 20px;
+    }
+
+    .back-dashboard a {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 11px 20px;
+        background: linear-gradient(135deg, #174d3a, #267a56);
+        color: white;
+        text-decoration: none;
+        border-radius: 11px;
+        font-size: 14px;
+        font-weight: 650;
+        box-shadow: 0 5px 14px rgba(23,77,58,.16);
+        transition: all .3s ease;
+    }
+
+    .back-dashboard a:hover {
+        transform: translateY(-3px);
+        background: linear-gradient(135deg, #267a56, #319b70);
+        box-shadow: 0 8px 18px rgba(23,77,58,.22);
+    }
+
+    .fb-heading {
+        margin-bottom: 25px;
+        animation: fadeDown .6s ease;
+    }
+
+    .fb-heading h1 {
+        color: #174d3a;
+        font-size: 30px;
+        margin: 12px 0 8px;
+    }
+
+    .fb-heading p {
+        color: #60776a;
+        font-size: 15px;
+        margin: 0;
+    }
+
+    .fb-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+        margin-top: 30px;
+    }
+
+    .fb-card {
+        background: rgba(255,255,255,.88);
+        backdrop-filter: blur(10px);
+        border: 1px solid #dce9df;
+        border-radius: 18px;
+        padding: 28px;
+        box-shadow: 0 8px 25px rgba(49,73,57,.07);
+        min-width: 0;
+        transition: transform .3s ease, box-shadow .3s ease;
+        animation: fadeUp .6s ease;
+    }
+
+    .fb-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 30px rgba(49,73,57,.12);
+    }
+
+    .fb-card h2 {
+        font-size: 20px;
+        margin: 0 0 18px;
+        color: #174d3a;
+    }
+
+    .fb-card label {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        margin: 14px 0 6px;
+        color: #293a32;
+    }
+
+    .fb-card select,
+    .fb-card input[type=text],
+    .fb-card textarea {
+        width: 100%;
+        padding: 11px 13px;
+        border: 1px solid #dce9df;
+        border-radius: 9px;
+        font: inherit;
+        font-size: 14px;
+        background: #fff;
+        box-sizing: border-box;
+        transition: .3s ease;
+    }
+
+    .fb-card textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .fb-card select:focus,
+    .fb-card input:focus,
+    .fb-card textarea:focus {
+        outline: 2px solid #dce9df;
+        border-color: #267a56;
+    }
+
+    /* Star rating */
+    .stars {
+        display: inline-flex;
+        flex-direction: row-reverse;
+        gap: 4px;
+    }
+
+    .stars input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .stars label {
+        font-size: 34px;
+        line-height: 1;
+        color: #d4dbd2;
+        cursor: pointer;
+        margin: 0;
+        transition: color .15s, transform .15s;
+    }
+
+    .stars label:hover,
+    .stars label:hover ~ label,
+    .stars input:checked ~ label {
+        color: #f2b01e;
+    }
+
+    .stars label:hover {
+        transform: scale(1.12);
+    }
+
+    .stars input:focus-visible + label {
+        outline: 2px solid #668573;
+        border-radius: 4px;
+    }
+
+    .fb-submit {
+        margin-top: 18px;
+        padding: 12px 24px;
+        background: linear-gradient(135deg, #174d3a, #267a56);
+        color: #fff;
+        border: 0;
+        border-radius: 9px;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all .3s ease;
+    }
+
+    .fb-submit:hover {
+        background: linear-gradient(135deg, #267a56, #319b70);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(23,77,58,.2);
+    }
+
+    .summary {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        margin-bottom: 18px;
+    }
+
+    .summary .big {
+        font-size: 48px;
+        font-weight: 800;
+        color: #174d3a;
+        line-height: 1;
+    }
+
+    .summary .sub {
+        color: #748078;
+        font-size: 13px;
+        margin-top: 4px;
+    }
+
+    .bar-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        color: #647168;
+        margin: 10px 0;
+    }
+
+    .bar-row .track {
+        flex: 1;
+        height: 8px;
+        background: #e8eee3;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    .bar-row .fill {
+        height: 100%;
+        background: #f2b01e;
+        border-radius: 6px;
+    }
+
+    .bar-row .n {
+        width: 28px;
+        text-align: right;
+    }
+
+    .star-text {
+        color: #f2b01e;
+        letter-spacing: 2px;
+        white-space: nowrap;
+    }
+
+    .star-text .off {
+        color: #d4dbd2;
+    }
+
+    .fb-item {
+        border-top: 1px solid #e7e9df;
+        padding: 14px 0;
+    }
+
+    .fb-item:first-of-type {
+        border-top: 0;
+    }
+
+    .fb-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: #89938a;
+        margin-top: 8px;
+    }
+
+    .fb-item h4 {
+        margin: 8px 0 4px;
+        font-size: 15px;
+        color: #174d3a;
+    }
+
+    .fb-item p {
+        margin: 6px 0 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: #4b5a53;
+        word-wrap: break-word;
+    }
+
+    .tag {
+        display: inline-block;
+        background: #e5ede1;
+        color: #267a56;
+        border-radius: 20px;
+        padding: 4px 11px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .del-btn {
+        background: none;
+        border: 0;
+        color: #b3473f;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        padding: 0;
+    }
+
+    .del-btn:hover {
+        color: #7d211b;
+        text-decoration: underline;
+    }
+
+    .fb-msg {
+        padding: 12px 16px;
+        border-radius: 9px;
+        margin-top: 20px;
+        font-size: 14px;
+    }
+
+    .fb-msg.success {
+        background: #e5ede1;
+        color: #2f5a43;
+        border: 1px solid #cfe0cf;
+    }
+
+    .fb-msg.error {
+        background: #fbeceb;
+        color: #8d2f28;
+        border: 1px solid #f0cfcc;
+    }
+
+    .empty-note {
+        color: #89938a;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    @keyframes fadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeDown {
+        from {
+            opacity: 0;
+            transform: translateY(-12px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 800px) {
+        .fb-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .fb-heading h1 {
+            font-size: 25px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="back-dashboard">
+    <a href="{% url 'dashboard' %}">
+        <span>←</span> Back to Dashboard
+    </a>
+</div>
+
+<div class="fb-heading">
+    <span class="tag">YOUR VOICE MATTERS</span>
+    <h1>Feedback &amp; Ratings ⭐</h1>
+    <p>Rate your SmartTravel experience and tell us how we can improve.</p>
+</div>
+
+{% for message in messages %}
+    <div class="fb-msg {{ message.tags }}">{{ message }}</div>
+{% endfor %}
+
+<div class="fb-grid">
+
+    <!-- Submit Feedback -->
+    <section class="fb-card">
+        <h2>Share your feedback</h2>
+
+        <form method="POST" action="{% url 'feedback:home' %}">
+            {% csrf_token %}
+
+            <label>Your rating</label>
+
+            <div class="stars" role="radiogroup" aria-label="Star rating">
+                {% for n in "54321" %}
+                    <input type="radio" id="star{{ n }}" name="rating" value="{{ n }}"
+                           {% if form_data.rating == n %}checked{% endif %} required>
+                    <label for="star{{ n }}" title="{{ n }} star{{ n|pluralize }}">★</label>
+                {% endfor %}
+            </div>
+
+            <label for="category">What are you rating?</label>
+
+            <select id="category" name="category">
+                {% for key, label in categories %}
+                    <option value="{{ key }}" {% if form_data.category == key %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="title">Title (optional)</label>
+
+            <input type="text" id="title" name="title" maxlength="120"
+                   placeholder="e.g. Great route comparison"
+                   value="{{ form_data.title|default:'' }}">
+
+            <label for="message">Your comments</label>
+
+            <textarea id="message" name="message" maxlength="1000" required
+                      placeholder="What did you like? What can we improve?">{{ form_data.message|default:'' }}</textarea>
+
+            <button type="submit" class="fb-submit">Submit Feedback</button>
+        </form>
+    </section>
+
+
+    <!-- Overall Ratings -->
+    <section class="fb-card">
+        <h2>Overall ratings</h2>
+
+        {% if total_feedback %}
+            <div class="summary">
+                <div>
+                    <div class="big">{{ average_rating }}</div>
+                    <div class="sub">
+                        out of 5 · {{ total_feedback }} review{{ total_feedback|pluralize }}
+                    </div>
+                </div>
+            </div>
+
+            {% for row in rating_bars %}
+                <div class="bar-row">
+                    <span>{{ row.stars }} ★</span>
+                    <div class="track">
+                        <div class="fill" style="width: {{ row.percent }}%"></div>
+                    </div>
+                    <span class="n">{{ row.count }}</span>
+                </div>
+            {% endfor %}
+
+        {% else %}
+            <p class="empty-note">
+                No ratings yet. Be the first to review SmartTravel!
+            </p>
+        {% endif %}
+    </section>
+
+
+    <!-- My Feedback -->
+    <section class="fb-card">
+        <h2>My feedback</h2>
+
+        {% for f in my_feedback %}
+            <div class="fb-item">
+
+                <span class="tag">{{ f.get_category_display }}</span>
+
+                <span class="star-text">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= f.rating %}
+                            ★
+                        {% else %}
+                            <span class="off">★</span>
+                        {% endif %}
+                    {% endfor %}
+                </span>
+
+                {% if f.title %}
+                    <h4>{{ f.title }}</h4>
+                {% endif %}
+
+                <p>{{ f.message }}</p>
+
+                <div class="fb-meta">
+                    <span>{{ f.created_at|date:"d M Y, H:i" }}</span>
+
+                    <form method="POST" action="{% url 'feedback:delete' f.id %}"
+                          onsubmit="return confirm('Remove this feedback?');">
+                        {% csrf_token %}
+                        <button type="submit" class="del-btn">Delete</button>
+                    </form>
+                </div>
+
+            </div>
+
+        {% empty %}
+            <p class="empty-note">
+                You haven't submitted any feedback yet.
+            </p>
+        {% endfor %}
+    </section>
+
+
+    <!-- Recent Community Feedback -->
+    <section class="fb-card">
+        <h2>Recent reviews</h2>
+
+        {% for f in recent_feedback %}
+            <div class="fb-item">
+
+                <span class="tag">{{ f.get_category_display }}</span>
+
+                <span class="star-text">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= f.rating %}
+                            ★
+                        {% else %}
+                            <span class="off">★</span>
+                        {% endif %}
+                    {% endfor %}
+                </span>
+
+                {% if f.title %}
+                    <h4>{{ f.title }}</h4>
+                {% endif %}
+
+                <p>{{ f.message }}</p>
+
+                <div class="fb-meta">
+                    <span>by {{ f.user.first_name|default:f.user.username }}</span>
+                    <span>{{ f.created_at|date:"d M Y" }}</span>
+                </div>
+
+            </div>
+
+        {% empty %}
+            <p class="empty-note">
+                No reviews to show yet.
+            </p>
+        {% endfor %}
+    </section>
+
+</div>
+
+{% endblock %}

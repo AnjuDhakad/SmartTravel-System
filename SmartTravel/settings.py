@@ -12,6 +12,8 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 from dotenv import load_dotenv
+from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
 import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -29,11 +31,15 @@ OAG_API_KEY = os.getenv("OAG_API_KEY", "")
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-^+%b*ielr&-^4)7g^ynb$uxii+f4fhr2rebl10&*=p6=-$$&eg'
+DEBUG = os.getenv("DJANGO_DEBUG", "True").lower() in {"true", "1", "yes", "on"}
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured(
+            "DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is disabled."
+        )
+    SECRET_KEY = get_random_secret_key()
 
 ALLOWED_HOSTS = []
 
@@ -48,6 +54,7 @@ INSTALLED_APPS = [
     'assistant',
     'comparison',
     'travel_agent',
+    'feedback',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',

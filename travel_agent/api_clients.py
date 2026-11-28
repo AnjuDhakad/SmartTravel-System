@@ -35,9 +35,6 @@ def _get_key(name):
     return key
 
 
-# ---------------------------------------------------------------------------
-# 1. Language understanding (Groq)
-# ---------------------------------------------------------------------------
 
 def _build_instructions(previous_city):
     return (

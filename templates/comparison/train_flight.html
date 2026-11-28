@@ -1,0 +1,1045 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Train vs Flight | SmartTravel{% endblock %}
+
+{% block page_heading %}
+Train vs Flight Comparison
+{% endblock %}
+
+{% block extra_css %}
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #20372d;
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 10% 15%, rgba(120,190,145,.18), transparent 30%),
+        radial-gradient(circle at 90% 85%, rgba(120,180,210,.16), transparent 30%),
+        linear-gradient(135deg,#e8f5ec,#dcefe3 45%,#e8f1f5);
+    background-attachment: fixed;
+}
+
+.page-content {
+    background: transparent;
+}
+
+.wrap {
+    max-width: 1250px;
+    margin: auto;
+    padding: 10px 5px 40px;
+}
+
+/* BACK BUTTON */
+
+.back-dashboard {
+    margin-bottom: 20px;
+}
+
+.back-dashboard a {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 20px;
+    background: linear-gradient(135deg,#174d3a,#267a56);
+    color: white;
+    text-decoration: none;
+    border-radius: 11px;
+    font-size: 14px;
+    font-weight: 650;
+    box-shadow: 0 5px 14px rgba(23,77,58,.16);
+    transition: .3s;
+}
+
+.back-dashboard a:hover {
+    transform: translateY(-3px);
+    background: linear-gradient(135deg,#267a56,#319b70);
+}
+
+/* HERO SECTION */
+
+.tf-hero {
+    min-height: 300px;
+    padding: 40px 45px;
+    border-radius: 25px;
+    background: linear-gradient(120deg,#123f30,#267a56 65%,#55a77b);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 16px 35px rgba(23,77,58,.2);
+    margin-bottom: 25px;
+}
+
+.tf-hero:after {
+    content: "";
+    position: absolute;
+    width: 330px;
+    height: 330px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.13);
+    right: 12%;
+    top: -100px;
+}
+
+.hero-content {
+    max-width: 650px;
+    z-index: 2;
+}
+
+.hero-tag {
+    display: inline-block;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.25);
+    padding: 8px 15px;
+    border-radius: 25px;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    font-weight: 750;
+}
+
+.tf-hero h1 {
+    color: white;
+    font-size: 42px;
+    margin: 18px 0 5px;
+}
+
+.tf-hero h1 span {
+    color: #bde9c9;
+    font-size: 28px;
+}
+
+.tf-hero h2 {
+    color: #d5f1df;
+    font-size: 22px;
+    margin: 5px 0 12px;
+}
+
+.tf-hero p {
+    color: #e2f2e8;
+    line-height: 1.7;
+    max-width: 550px;
+}
+
+.hero-points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.hero-points span {
+    background: rgba(255,255,255,.15);
+    padding: 9px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    border: 1px solid rgba(255,255,255,.12);
+}
+
+.hero-visual {
+    width: 260px;
+    height: 220px;
+    position: relative;
+    flex-shrink: 0;
+    z-index: 2;
+}
+
+.visual-circle {
+    position: absolute;
+    top: 0;
+    right: 25px;
+    width: 135px;
+    height: 135px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.17);
+    display: grid;
+    place-items: center;
+    font-size: 65px;
+    animation: float 3s ease-in-out infinite;
+}
+
+.visual-train {
+    position: absolute;
+    left: 0;
+    bottom: 45px;
+    font-size: 75px;
+    animation: float 3.5s ease-in-out infinite;
+}
+
+.visual-text {
+    position: absolute;
+    bottom: 0;
+    right: 5px;
+    color: #e4f6e9;
+    text-align: right;
+    font-size: 13px;
+}
+
+.visual-text strong {
+    font-size: 18px;
+    color: white;
+}
+
+/* TABS */
+
+.tf-tabs {
+    display: flex;
+    gap: 12px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.tf-tabs a {
+    text-decoration: none;
+    padding: 12px 22px;
+    border-radius: 30px;
+    background: rgba(255,255,255,.9);
+    border: 1px solid #d8e7dc;
+    color: #245b43;
+    font-weight: 650;
+    transition: .3s;
+}
+
+.tf-tabs a:hover {
+    transform: translateY(-3px);
+    background: #e1f2e5;
+}
+
+.tf-tabs a.active {
+    background: #267a56;
+    color: white;
+    box-shadow: 0 6px 16px rgba(38,122,86,.2);
+}
+
+/* CARDS */
+
+.card {
+    background: rgba(255,255,255,.94);
+    border: 1px solid #dcebe0;
+    border-radius: 20px;
+    padding: 27px;
+    margin-bottom: 25px;
+    box-shadow: 0 10px 30px rgba(35,83,55,.07);
+    animation: fadeUp .6s ease both;
+    transition: .3s;
+}
+
+.card:hover {
+    box-shadow: 0 15px 35px rgba(35,83,55,.12);
+}
+
+.card h3 {
+    color: #174d3a;
+    font-size: 21px;
+}
+
+/* FORM */
+
+form {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 20px;
+    align-items: end;
+}
+
+label {
+    display: block;
+    color: #426b55;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+input,select {
+    width: 100%;
+    height: 52px;
+    padding: 0 14px;
+    border: 1px solid #d5e5d8;
+    border-radius: 12px;
+    background: #f9fcf9;
+    color: #20372d;
+    font-size: 15px;
+    outline: none;
+    transition: .3s;
+}
+
+input:focus,select:focus {
+    border-color: #319b70;
+    box-shadow: 0 0 0 4px rgba(49,155,112,.12);
+    background: white;
+}
+
+button {
+    height: 52px;
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg,#267a56,#319b70);
+    color: white;
+    font-size: 16px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: .3s;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(38,122,86,.25);
+}
+
+/* ERROR */
+
+.error {
+    background: #fff0ed;
+    color: #a63d32;
+    border: 1px solid #f3c6bd;
+    border-radius: 13px;
+    padding: 17px;
+    margin-bottom: 22px;
+}
+
+/* RECOMMENDATION */
+
+.reco {
+    background: linear-gradient(130deg,#e2f4e8,#f7fcf7);
+    border: 1px solid #b9ddc5;
+    border-left: 6px solid #267a56;
+}
+
+.tag {
+    background: #267a56;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 25px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.reco h2 {
+    font-size: 30px;
+    color: #174d3a;
+    margin: 18px 0 10px;
+}
+
+.reco ul {
+    line-height: 2;
+    color: #426b55;
+}
+
+/* TRAIN VS FLIGHT CARDS */
+
+.tf-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 23px;
+    margin-bottom: 25px;
+}
+
+.tf-side {
+    margin: 0;
+    border-top: 6px solid #8fbea0;
+    background: linear-gradient(145deg,#fff,#f5fbf6);
+}
+
+.tf-side h3 {
+    font-size: 23px;
+    margin: 0 0 20px;
+}
+
+.tf-winner {
+    border: 2px solid #319b70;
+    border-top: 6px solid #267a56;
+    background: linear-gradient(145deg,#eaf8ed,#fff);
+    box-shadow: 0 12px 30px rgba(38,122,86,.14);
+}
+
+.badge {
+    display: inline-block;
+    background: #267a56;
+    color: white;
+    font-size: 11px;
+    padding: 7px 11px;
+    border-radius: 20px;
+    margin-left: 5px;
+}
+
+/* STATISTICS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 13px;
+    margin: 20px 0;
+}
+
+.stat {
+    background: #eff7f0;
+    border: 1px solid #deebdf;
+    border-radius: 15px;
+    padding: 19px 12px;
+    text-align: center;
+    transition: .3s;
+}
+
+.stat:hover {
+    transform: translateY(-4px);
+    background: #e1f2e5;
+    box-shadow: 0 7px 15px rgba(38,122,86,.1);
+}
+
+.stat b {
+    display: block;
+    color: #176341;
+    font-size: 23px;
+    margin-bottom: 7px;
+    overflow-wrap: anywhere;
+}
+
+.stat span {
+    color: #718477;
+    font-size: 13px;
+}
+
+.note {
+    color: #718477;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.tf-book {
+    display: inline-block;
+    text-decoration: none;
+    background: linear-gradient(135deg,#267a56,#319b70);
+    color: white;
+    padding: 13px 21px;
+    border-radius: 11px;
+    font-weight: 700;
+    margin-top: 8px;
+    transition: .3s;
+}
+
+.tf-book:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 16px rgba(38,122,86,.2);
+}
+
+/* TABLES */
+
+.tbl-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 13px;
+}
+
+table {
+    width: 100%;
+    min-width: 580px;
+    border-collapse: collapse;
+}
+
+th {
+    background: #1e6849;
+    color: white;
+    padding: 17px 15px;
+    text-align: left;
+    font-size: 14px;
+}
+
+td {
+    padding: 16px 15px;
+    border-bottom: 1px solid #e4eee5;
+    color: #425c4b;
+    font-size: 14px;
+}
+
+tbody tr {
+    transition: .2s;
+}
+
+tbody tr:hover {
+    background: #eff8f0;
+}
+
+.tf-win {
+    color: #167344;
+    font-weight: 750;
+    background: #e7f6e9;
+}
+
+tr.best {
+    background: #edf8ef;
+}
+
+/* TIME BREAKDOWN */
+
+.tf-time {
+    padding: 20px;
+    background: #f4faf5;
+    border: 1px solid #dfecdf;
+    border-radius: 15px;
+    margin: 16px 0;
+}
+
+.tf-time-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    color: #315b42;
+    flex-wrap: wrap;
+}
+
+.tf-stack {
+    display: flex;
+    width: 100%;
+    height: 15px;
+    background: #e6ece7;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 13px;
+}
+
+.tf-stack i {
+    display: block;
+    height: 100%;
+}
+
+.tf-stack .ride {
+    background: linear-gradient(90deg,#267a56,#55b782);
+}
+
+.tf-stack .wait {
+    background: #e6bd68;
+}
+
+.dot {
+    display: inline-block;
+    height: 10px;
+    width: 10px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+.dot.ride {
+    background: #319b70;
+}
+
+.dot.wait {
+    background: #e6bd68;
+}
+
+.tf-live {
+    line-height: 2;
+    color: #426b55;
+    padding-left: 22px;
+}
+
+/* ANIMATIONS */
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
+
+/* RESPONSIVE */
+
+@media(max-width:850px) {
+    form {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .hero-visual {
+        transform: scale(.8);
+        margin-right: -20px;
+    }
+
+    .tf-hero {
+        padding: 30px;
+    }
+}
+
+@media(max-width:650px) {
+    .wrap {
+        padding: 10px 0 30px;
+    }
+
+    .tf-hero {
+        padding: 28px 22px;
+    }
+
+    .tf-hero h1 {
+        font-size: 30px;
+    }
+
+    .hero-visual {
+        display: none;
+    }
+
+    .tf-grid {
+        grid-template-columns: 1fr;
+    }
+
+    form {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 20px;
+    }
+}
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="wrap">
+
+    <!-- BACK TO DASHBOARD -->
+
+    <div class="back-dashboard">
+        <a href="{% url 'dashboard' %}">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <!-- HERO SECTION -->
+
+    <div class="tf-hero">
+        <div class="hero-content">
+            <span class="hero-tag">✦ SMART TRAVEL COMPARISON</span>
+
+            <h1>🚆 Train <span>vs</span> ✈️ Flight</h1>
+
+            <h2>Which journey is better for you?</h2>
+
+            <p>
+                Compare prices, travel time, comfort and carbon emissions
+                to choose your perfect journey.
+            </p>
+
+            <div class="hero-points">
+                <span>💰 Smart Budget</span>
+                <span>⏱️ Save Time</span>
+                <span>🌱 Eco Friendly</span>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="visual-circle">✈️</div>
+            <div class="visual-train">🚆</div>
+            <div class="visual-text">
+                Travel Smart<br>
+                <strong>Travel Better!</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABS -->
+
+    <div class="tf-tabs">
+        <a href="{% url 'comparison:compare' %}?origin={{ params.origin|urlencode }}&amp;destination={{ params.destination|urlencode }}&amp;passengers={{ params.passengers|urlencode }}">
+            All transport modes
+        </a>
+
+        <a class="active" href="{% url 'comparison:train_flight' %}">
+            Train vs Flight
+        </a>
+    </div>
+
+    <!-- SEARCH FORM -->
+
+    <div class="card">
+        <h3>🔍 Plan Your Journey</h3>
+        <p class="note">Enter your travel details to compare train and flight options.</p>
+
+        <form method="get" action="{% url 'comparison:train_flight' %}">
+
+            <div>
+                <label for="origin">📍 From</label>
+                <input id="origin" name="origin" value="{{ params.origin }}" placeholder="e.g. Bhopal" required>
+            </div>
+
+            <div>
+                <label for="destination">📍 To</label>
+                <input id="destination" name="destination" value="{{ params.destination }}" placeholder="e.g. Delhi" required>
+            </div>
+
+            <div>
+                <label for="passengers">👥 Travellers</label>
+                <input id="passengers" name="passengers" type="number" min="1" max="20" value="{{ params.passengers }}">
+            </div>
+
+            <div>
+                <label for="train_class">🚆 Train class</label>
+                <select id="train_class" name="train_class">
+                    {% for code, c in train_classes.items %}
+                    <option value="{{ code }}" {% if code == params.train_class %}selected{% endif %}>
+                        {{ c.label }} ({{ code }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="priority">⭐ I care most about</label>
+                <select id="priority" name="priority">
+                    {% for key, p in priorities.items %}
+                    <option value="{{ key }}" {% if key == params.priority %}selected{% endif %}>
+                        {{ p.label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="date">📅 Travel date (optional)</label>
+                <input id="date" name="date" type="date" value="{{ params.date }}">
+            </div>
+
+            <div>
+                <label for="distance">🛣️ Distance km (optional)</label>
+                <input id="distance" name="distance" type="number" step="0.1" min="0.1" value="{{ params.distance }}" placeholder="Auto">
+            </div>
+
+            <div>
+                <button type="submit">Compare Journey ✨</button>
+            </div>
+
+        </form>
+    </div>
+
+    {% if error %}
+    <div class="error">⚠️ {{ error }}</div>
+    {% endif %}
+
+    {% if result %}
+
+    <!-- RECOMMENDATION -->
+
+    <div class="card reco">
+        <span class="tag">BETTER MATCH</span>
+
+        <h2>{{ result.winner.icon }} {{ result.winner.label }}</h2>
+
+        <div class="sub">
+            {% if distance_info %}
+            📍 {{ distance_info.from_name }} → {{ distance_info.to_name }}<br>
+            <strong>{{ result.distance_km|floatformat:"-1" }} km</strong> &middot; {{ distance_info.source_label }}
+            {% else %}
+            {{ params.origin|default:"Start" }} → {{ params.destination|default:"Destination" }} &middot;
+            <strong>{{ result.distance_km|floatformat:"-1" }} km</strong> (entered manually)
+            {% endif %}
+        </div>
+
+        <strong>Why?</strong>
+
+        <ul>
+            {% for r in result.reasons %}
+            <li>{{ r }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- TRAIN AND FLIGHT CARDS -->
+
+    <div class="tf-grid">
+
+        <div class="card tf-side {% if result.winner.mode == 'train' %}tf-winner{% endif %}">
+
+            <h3>
+                {{ result.train.icon }} {{ result.train.label }}
+                {% if result.winner.mode == 'train' %}
+                <span class="badge">Recommended</span>
+                {% endif %}
+            </h3>
+
+            <div class="stats">
+
+                <div class="stat">
+                    <b>₹{{ result.train.cost|floatformat:0 }}</b>
+                    <span>💰 Total cost</span>
+                </div>
+
+                <div class="stat">
+                    <b>{{ result.train.time_display }}</b>
+                    <span>⏱️ Door-to-door</span>
+                </div>
+
+                <div class="stat">
+                    <b>{{ result.train.co2_kg|floatformat:1 }} kg</b>
+                    <span>🌱 CO₂ Emissions</span>
+                </div>
+
+                <div class="stat">
+                    <b>{{ result.train.comfort }}/10</b>
+                    <span>🛋️ Comfort</span>
+                </div>
+
+            </div>
+
+            <p class="note">Wins {{ result.train_wins }} of 4 categories</p>
+
+            <a class="tf-book" href="https://www.irctc.co.in/" target="_blank" rel="noopener">
+                Book on IRCTC ↗
+            </a>
+
+        </div>
+
+        <div class="card tf-side {% if result.winner.mode == 'flight' %}tf-winner{% endif %}">
+
+            <h3>
+                {{ result.flight.icon }} {{ result.flight.label }}
+                {% if result.winner.mode == 'flight' %}
+                <span class="badge">Recommended</span>
+                {% endif %}
+            </h3>
+
+            <div class="stats">
+
+                <div class="stat">
+                    <b>₹{{ result.flight.cost|floatformat:0 }}</b>
+                    <span>💰 Total cost</span>
+                </div>
+
+                <div class="stat">
+                    <b>{{ result.flight.time_display }}</b>
+                    <span>⏱️ Door-to-door</span>
+                </div>
+
+                <div class="stat">
+                    <b>{{ result.flight.co2_kg|floatformat:1 }} kg</b>
+                    <span>🌱 CO₂ Emissions</span>
+                </div>
+
+                <div class="stat">
+                    <b>{{ result.flight.comfort }}/10</b>
+                    <span>🛋️ Comfort</span>
+                </div>
+
+            </div>
+
+            <p class="note">Wins {{ result.flight_wins }} of 4 categories</p>
+
+            <a class="tf-book" href="https://www.makemytrip.com/flights/" target="_blank" rel="noopener">
+                Search flights ↗
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- SIDE BY SIDE COMPARISON -->
+
+    <div class="card">
+        <h3>📊 Side by Side Comparison</h3>
+        <p class="note">Compare both transport options based on different criteria.</p>
+
+        <div class="tbl-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Criteria</th>
+                        <th>🚆 Train</th>
+                        <th>✈️ Flight</th>
+                        <th>Verdict</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for row in result.rows %}
+                    <tr>
+                        <td><strong>{{ row.label }}</strong></td>
+
+                        <td class="{% if row.winner == 'train' %}tf-win{% endif %}">
+                            {{ row.train }}{% if row.winner == 'train' %} ✔{% endif %}
+                        </td>
+
+                        <td class="{% if row.winner == 'flight' %}tf-win{% endif %}">
+                            {{ row.flight }}{% if row.winner == 'flight' %} ✔{% endif %}
+                        </td>
+
+                        <td>{{ row.detail }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if result.cost_per_hour_saved %}
+        <p class="note">
+            💡 Flying costs about
+            <strong>₹{{ result.cost_per_hour_saved|floatformat:0 }}</strong>
+            extra for every hour it saves you.
+        </p>
+        {% endif %}
+
+        <p class="note">
+            Estimates for {{ result.passengers }} traveller{{ result.passengers|pluralize }}.
+            Costs are approximate (₹).
+        </p>
+    </div>
+
+    <!-- TIME BREAKDOWN -->
+
+    <div class="card">
+        <h3>⏱️ Where Does the Time Go?</h3>
+        <p class="note">Understand how much time you spend travelling and waiting.</p>
+
+        {% for b in result.breakdown %}
+
+        <div class="tf-time">
+
+            <div class="tf-time-head">
+                <strong>{{ b.icon }} {{ b.label }}</strong>
+                <span>{{ b.total_display }} total</span>
+            </div>
+
+            <div class="tf-stack">
+                <i class="ride" style="width: {{ b.ride_pct }}%"></i>
+                <i class="wait" style="width: {{ b.wait_pct }}%"></i>
+            </div>
+
+            <div class="note">
+                <span class="dot ride"></span>
+                Travelling {{ b.ride_display }}
+
+                &nbsp;
+
+                <span class="dot wait"></span>
+                {{ b.wait_label }} {{ b.wait_display }}
+            </div>
+
+        </div>
+
+        {% endfor %}
+    </div>
+
+    <!-- TRAIN CLASS COMPARISON -->
+
+    <div class="card">
+        <h3>🚆 Train Class vs the Flight</h3>
+        <p class="note">Explore different train classes and compare their fares with flights.</p>
+
+        <div class="tbl-wrap">
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Class</th>
+                        <th>Total fare</th>
+                        <th>Comfort</th>
+                        <th>Compared with flight</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for c in result.class_options %}
+                    <tr class="{% if c.code == result.train_class %}best{% endif %}">
+
+                        <td>
+                            <strong>{{ c.label }}</strong> ({{ c.code }})
+                        </td>
+
+                        <td>₹{{ c.cost }}</td>
+
+                        <td>{{ c.comfort }}/10</td>
+
+                        <td>
+                            {% if c.cheaper_than_flight %}
+                            ₹{{ c.difference }} cheaper
+                            {% else %}
+                            ₹{{ c.difference }} more expensive
+                            {% endif %}
+                        </td>
+
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+    <!-- LIVE OPTIONS -->
+
+    {% if live %}
+    <div class="card">
+
+        <h3>🌐 Live Options Found</h3>
+
+        {% if live.trains %}
+        <strong>🚆 Trains</strong>
+
+        <ul class="tf-live">
+            {% for t in live.trains %}
+            <li>
+                {{ t.train_number }} {{ t.train_name }} &middot;
+                {{ t.departure|default:"?" }} → {{ t.arrival|default:"?" }}
+                &middot; {{ t.duration }}
+
+                {% if t.estimated_fare %}
+                &middot; ₹{{ t.estimated_fare }} per person (Sleeper)
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if live.flights %}
+        <strong>✈️ Flights</strong>
+
+        <ul class="tf-live">
+            {% for f in live.flights %}
+            <li>
+                {{ f.airline }} {{ f.flight_number }} &middot;
+                {{ f.departure_time|default:"?" }} → {{ f.arrival_time|default:"?" }}
+                &middot; {{ f.duration }}
+
+                {% if f.fare %}
+                &middot; ₹{{ f.fare }}
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% for n in live.notes %}
+        <p class="note">{{ n }}</p>
+        {% endfor %}
+
+    </div>
+    {% endif %}
+
+    {% endif %}
+
+</div>
+
+<script>
+    // Original functionality: clear distance when cities change.
+    (function () {
+        var d = document.getElementById("distance");
+
+        ["origin", "destination"].forEach(function (id) {
+            document.getElementById(id).addEventListener("input", function () {
+                d.value = "";
+            });
+        });
+    })();
+</script>
+
+{% endblock %}

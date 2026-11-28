@@ -2,7 +2,8 @@ import math
 import hashlib
 import requests
 
-from datetime import date, time
+from datetime import date, datetime, time, timezone as datetime_timezone
+from email.utils import parsedate_to_datetime
 from decimal import Decimal, InvalidOperation
 from urllib.parse import quote_plus
 
@@ -23,11 +24,12 @@ RAILRADAR_BASE_URL = "https://api.railradar.in/v1"
 STATION_CACHE_TTL = 60 * 60 * 24
 TRAIN_CACHE_TTL = 60 * 60
 GEOMETRY_CACHE_TTL = 60 * 60 * 24
+RAILRADAR_RATE_LIMIT_CACHE_KEY = "railradar:rate-limit-cooldown"
+RAILRADAR_DEFAULT_RATE_LIMIT_TTL = 60
+RAILRADAR_MAX_RATE_LIMIT_TTL = 60 * 60 * 24
 
 
-# =========================================================
-# TRANSPORT DISTANCE RULES
-# =========================================================
+
 
 def get_allowed_transports(distance):
     """
@@ -71,9 +73,7 @@ def is_transport_allowed(transport, distance):
     return transport in get_allowed_transports(distance)
 
 
-# =========================================================
-# DATE AND TIME VALIDATION HELPERS
-# =========================================================
+
 
 def validate_travel_date(value):
     """
@@ -119,9 +119,7 @@ def validate_time_range(time_from, time_to):
     return start_time, end_time, ""
 
 
-# =========================================================
-# RAILRADAR API HELPER WITH CACHING
-# =========================================================
+
 
 def _railradar_cache_key(path, params=None):
     params = params or {}
@@ -140,6 +138,32 @@ def _railradar_cache_key(path, params=None):
     ).hexdigest()
 
     return f"railradar:{digest}"
+
+
+def _railradar_rate_limit_ttl(response):
+    retry_after = response.headers.get("Retry-After", "")
+
+    try:
+        seconds = int(retry_after)
+    except (TypeError, ValueError):
+        try:
+            retry_at = parsedate_to_datetime(retry_after)
+        except (TypeError, ValueError, OverflowError):
+            return RAILRADAR_DEFAULT_RATE_LIMIT_TTL
+
+        if retry_at.tzinfo is None:
+            retry_at = retry_at.replace(
+                tzinfo=datetime_timezone.utc,
+            )
+
+        seconds = math.ceil(
+            (retry_at - datetime.now(datetime_timezone.utc)).total_seconds()
+        )
+
+    return min(
+        max(seconds, 1),
+        RAILRADAR_MAX_RATE_LIMIT_TTL,
+    )
 
 
 def railradar_get(path, params=None):
@@ -163,6 +187,14 @@ def railradar_get(path, params=None):
     if cached_data is not None:
         return cached_data
 
+    if cache.get(RAILRADAR_RATE_LIMIT_CACHE_KEY):
+        response = requests.Response()
+        response.status_code = 429
+        raise requests.HTTPError(
+            "RailRadar rate limit cooldown is active.",
+            response=response,
+        )
+
     response = requests.get(
         f"{RAILRADAR_BASE_URL}{path}",
         headers={
@@ -173,6 +205,11 @@ def railradar_get(path, params=None):
     )
 
     if response.status_code == 429:
+        cache.set(
+            RAILRADAR_RATE_LIMIT_CACHE_KEY,
+            True,
+            timeout=_railradar_rate_limit_ttl(response),
+        )
         raise requests.HTTPError(
             "RailRadar rate limit reached.",
             response=response,
@@ -215,9 +252,6 @@ def railradar_get(path, params=None):
     return data
 
 
-# =========================================================
-# STATION HELPERS
-# =========================================================
 
 def _norm(value):
     return str(value or "").strip().casefold()
@@ -319,9 +353,7 @@ def find_station(location):
     return station
 
 
-# =========================================================
-# POLYLINE HELPERS
-# =========================================================
+
 
 def _decode_polyline(encoded):
     if not encoded:
@@ -417,9 +449,6 @@ def _encode_polyline(points):
     return "".join(output)
 
 
-# =========================================================
-# TRAIN STOP HELPERS
-# =========================================================
 
 def _stop_code(stop):
     station = (
@@ -501,10 +530,6 @@ def _nearest_polyline_index(points, coordinate):
         ),
     )
 
-
-# =========================================================
-# CLIP TRAIN GEOMETRY
-# =========================================================
 
 def clip_train_geometry(
     geometry_data,
@@ -605,9 +630,6 @@ def clip_train_geometry(
     return _encode_polyline(segment)
 
 
-# =========================================================
-# DURATION FORMATTER
-# =========================================================
 
 def _format_duration(minutes):
     hours, mins = divmod(int(minutes), 60)
@@ -621,9 +643,6 @@ def _format_duration(minutes):
     return f"{mins} min"
 
 
-# =========================================================
-# GET TRAIN ROUTES
-# =========================================================
 
 def get_train_routes(source, destination, travel_date=""):
 
@@ -854,9 +873,6 @@ def get_train_routes(source, destination, travel_date=""):
         )
 
 
-# =========================================================
-# GOOGLE ROUTES API
-# =========================================================
 
 def get_road_routes(source, destination):
     api_key = getattr(settings, "GOOGLE_MAPS_API_KEY", "")
@@ -941,7 +957,7 @@ def get_road_routes(source, destination):
                 math.ceil(duration_seconds / 60),
             )
 
-            # Apply walking and bicycle distance limits.
+       
             if mode == "walking" and distance_km > 5:
                 continue
 
@@ -976,9 +992,7 @@ def get_road_routes(source, destination):
         )
 
     return options, ""
-# =========================================================
-# SEARCH ROUTES VIEW
-# =========================================================
+
 
 def travel_search(request):
 
@@ -1345,9 +1359,7 @@ def delete_saved_trip(request, trip_id):
     return redirect("travel:saved_trips")
 
 
-# =========================================================
-# BOOKING OPTIONS
-# =========================================================
+
 
 def book_ticket(request):
 
@@ -1512,6 +1524,7 @@ def book_ticket(request):
     context = {
         "source": source,
         "destination": destination,
+        "transport": transport,
         "distance": distance,
         "duration": request.GET.get("duration", "").strip(),
         "passengers": passengers,
@@ -1529,9 +1542,7 @@ def book_ticket(request):
         "booking_options.html",
         context,
     )
-# =========================================================
-# PART 3/3 - FLIGHT ROUTES, COMPARE ROUTES & HOTEL BOOKING
-# =========================================================
+
 
 AIRPORT_CODES = {
     "bhopal": "BHO",
@@ -1682,9 +1693,7 @@ def get_flight_routes(source, destination, travel_date=""):
         return []
 
 
-# =========================================================
-# COMPARE ROUTES
-# =========================================================
+
 
 @login_required
 def compare_routes(request):
@@ -1758,9 +1767,7 @@ def compare_routes(request):
     )
 
 
-# =========================================================
-# HOTEL BOOKING
-# =========================================================
+
 
 @login_required
 def hotel_booking(request):

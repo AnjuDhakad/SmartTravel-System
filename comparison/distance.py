@@ -22,8 +22,8 @@ NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 OSRM_URL = "https://router.project-osrm.org/route/v1/driving/{lon1},{lat1};{lon2},{lat2}"
 USER_AGENT = "SmartTravel-student-project/1.0 (route comparison)"
 TIMEOUT_SEC = 8
-STRAIGHT_LINE_FACTOR = 1.3  # roads are longer than a straight line
-COUNTRY_CODES = None        # e.g. "in" to restrict searches to India
+STRAIGHT_LINE_FACTOR = 1.3  
+COUNTRY_CODES = None        
 
 
 _last_nominatim_call = 0.0
@@ -45,7 +45,7 @@ class DistanceError(Exception):
 @dataclass
 class RouteDistance:
     km: float
-    source: str        # "road" or "estimate"
+    source: str        
     from_name: str
     to_name: str
 

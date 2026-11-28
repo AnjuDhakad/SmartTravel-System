@@ -8,7 +8,11 @@ urlpatterns = [
     path("recommendations/", include("recommendations.urls")),
     path("bookings/", include("bookings.urls")),
     path("assistant/", include("assistant.urls")),
-    path("get_flight_routes/", include("travel.urls")),
+    path("get_flight_routes/", include("travel.urls", namespace="flight_routes")),
     path("compare/", include("comparison.urls")),
     path("agent/", include("travel_agent.urls")),
+    path("feedback/", include("feedback.urls")),
+
+    # Hotel Price Prediction
+    path("hotel-predict/", include("hotel_price_ml.urls")),
 ]

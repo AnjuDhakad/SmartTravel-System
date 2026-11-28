@@ -5,127 +5,227 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SmartTravel | Explore the World</title>
+
+    <title>SmartTravel | Travel Smarter</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
     <link rel="stylesheet" href="{% static 'style.css' %}">
     <link rel="stylesheet" href="{% static 'css/home.css' %}">
 </head>
 
-<body>
+<body class="st-page">
 
-    <nav class="navbar">
-        <a href="{% url 'home' %}" class="logo">SmartTravel<span>.</span></a>
+    <!-- NAVBAR -->
+    <nav class="st-navbar">
 
-        <div class="nav-links">
-            <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'home' %}" class="st-logo">
+            SmartTravel<span>.</span>
+        </a>
+
+        <div class="st-nav-links">
+            <a href="{% url 'home' %}" class="active">Home</a>
             <a href="#about">About</a>
             <a href="#features">Features</a>
-            <!-- <a href="{% url 'comparison:compare' %}">Compare Travel</a> -->
-            <a href="{% url 'login' %}">Login</a>
-            <a href="{% url 'signup' %}" class="nav-btn">Sign Up</a>
+            {% if request.user.is_authenticated %}
+                <a href="{% url 'dashboard' %}">Dashboard</a>
+                <a href="{% url 'logout' %}" class="st-nav-btn">Log out</a>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'signup' %}" class="st-nav-btn">Sign Up</a>
+            {% endif %}
         </div>
+
     </nav>
 
-    <section class="hero">
-        <div class="hero-content">
-            <span class="tagline">YOUR JOURNEY, OUR INTELLIGENCE</span>
 
-            <h1>Explore More.<br><span>Travel Smarter.</span></h1>
+    <!-- HERO SECTION -->
+    <main>
+
+        <section class="st-hero">
+
+            <!-- LEFT CONTENT -->
+            <div class="st-hero-content">
+
+                <div class="st-badge">
+                    <span class="st-badge-dot"></span>
+                    YOUR JOURNEY, OUR INTELLIGENCE
+                </div>
+
+                <h1>
+                    Explore More.<br>
+                    <span>Travel Smarter.</span>
+                </h1>
+
+                <p class="st-description">
+                    Discover beautiful destinations, compare travel options
+                    and plan your next journey with your intelligent travel companion.
+                </p>
+
+                <div class="st-buttons">
+
+                    <a href="{% url 'signup' %}" class="st-primary-btn">
+                        Start Your Journey
+                        <span>↗</span>
+                    </a>
+
+                    <a href="#features" class="st-secondary-btn">
+                        Explore Features
+                    </a>
+
+                </div>
+
+                <!-- STATS -->
+                <div class="st-stats">
+
+                    <div class="st-stat">
+                        <h3>4<span>+</span></h3>
+                        <p>Travel Options</p>
+                    </div>
+
+                    <div class="st-stat">
+                        <h3>AI</h3>
+                        <p>Smart Suggestions</p>
+                    </div>
+
+                    <div class="st-stat">
+                        <h3>1</h3>
+                        <p>Travel Platform</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- RIGHT VISUAL -->
+            <div class="st-hero-visual">
+
+                <div class="st-image-backdrop"></div>
+
+               <div class="st-main-image">
+    <img
+        src="https://images.unsplash.com/photo-1760532142980-6974d8f4ea67?auto=format&fit=crop&w=1200&q=85"
+        alt="Person using a travel application on smartphone"
+        loading="eager">
+</div>
+
+                <!-- LOCATION CARD -->
+                <div class="st-location-card">
+
+                    <div class="st-location-icon">📍</div>
+
+                    <div>
+                        <small>YOUR NEXT ADVENTURE</small>
+                        <h3>Explore the Unknown</h3>
+                        <p>Discover places worth visiting</p>
+                    </div>
+
+                </div>
+
+                <!-- FLOATING CARD -->
+                <div class="st-floating-card">
+
+                    <div class="st-flight-icon">✈️</div>
+
+                    <div>
+                        <small>TRAVEL YOUR WAY</small>
+                        <h4>Every journey matters.</h4>
+                    </div>
+
+                </div>
+
+                <div class="st-decoration st-decoration-one">✦</div>
+                <div class="st-decoration st-decoration-two">✧</div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FEATURES -->
+        <section class="st-features" id="features">
+
+            <div class="st-feature-heading">
+                <div>
+                    <span>DISCOVER SMARTER TRAVEL</span>
+                    <h2>Everything for your journey.</h2>
+                </div>
+
+                <p>
+                    Your travel planning essentials, all in one place.
+                </p>
+            </div>
+
+
+            <div class="st-feature-grid">
+
+                <div class="st-feature-card">
+                    <div class="st-feature-icon">🚆</div>
+                    <h3>Travel Comparison</h3>
+                    <p>Compare transport options by cost, time and distance.</p>
+                </div>
+
+                <div class="st-feature-card">
+                    <div class="st-feature-icon">🤖</div>
+                    <h3>Smart Suggestions</h3>
+                    <p>Get intelligent recommendations for your journey.</p>
+                </div>
+
+                <div class="st-feature-card">
+                    <div class="st-feature-icon">🌍</div>
+                    <h3>Explore Places</h3>
+                    <p>Discover exciting destinations for your next trip.</p>
+                </div>
+
+                <div class="st-feature-card">
+                    <div class="st-feature-icon">💬</div>
+                    <h3>AI Travel Assistant</h3>
+                    <p>Get assistance while planning your travel.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ABOUT -->
+        <section class="st-about" id="about">
+
+            <div>
+                <span>ABOUT SMARTTRAVEL</span>
+                <h2>Less planning. More exploring.</h2>
+            </div>
 
             <p>
-                Discover destinations, compare travel options and plan
-                your next trip with SmartTravel.
+                SmartTravel brings travel comparison, destination discovery
+                and intelligent recommendations together to make your journey easier.
             </p>
 
-            <div class="hero-buttons">
-                <a href="{% url 'signup' %}" class="btn primary-btn">
-                    Start Your Journey
-                </a>
+        </section>
 
-                <a href="#features" class="btn secondary-btn">
-                    Explore Features
-                </a>
-            </div>
+    </main>
 
-            <div class="travel-stats">
-                <div><strong>4+</strong><span>Travel Options</span></div>
-                <div><strong>AI</strong><span>Smart Suggestions</span></div>
-                <div><strong>1</strong><span>Travel Platform</span></div>
-            </div>
-        </div>
 
-        <div class="hero-visual">
-            <div class="travel-card">
-                <div class="travel-icon">✈️</div>
-                <span class="tagline">YOUR NEXT TRIP</span>
-                <h2>The World Awaits You</h2>
-                <p>· Cab · Train · Flight </p>
-                <div class="destination-line">
-                    <span>📍 Your City</span>
-                    <span>🌍 New Destination</span>
-                </div>
-            </div>
-            <div class="floating-icon">🌎</div>
-            <div class="floating-icon second-icon">🧳</div>
-        </div>
-    </section>
+    <!-- FOOTER -->
+    <footer class="st-footer">
 
-    <section class="features section" id="features">
-        <div class="section-heading">
-            <span class="tagline">WHAT WE OFFER</span>
-            <h2>Everything You Need to Travel</h2>
-            <p>Plan your journey with useful travel tools in one place.</p>
-        </div>
+        <a href="{% url 'home' %}" class="st-logo">
+            SmartTravel<span>.</span>
+        </a>
 
-        <div class="feature-grid">
-            <div class="feature-card">
-                <div class="feature-icon">🚌</div>
-                <h3>Transport Options</h3>
-                <p>Compare car, train, flight and even two wheeler for you city travel by cost, time and distance.</p>
-                <!-- <a href="{% url 'comparison:compare' %}" class="btn secondary-btn">
-                Compare a Route →
-            </a> -->
-            </div>
-
-            <div class="feature-card">
-                <div class="feature-icon">🤖</div>
-                <h3>Smart Comparision</h3>
-                <p>Discover suggestions and recommendations based on your travel preferences.</p>
-            </div>
-
-            <div class="feature-card">
-                <div class="feature-icon">🗺️</div>
-                <h3>Explore Destinations</h3>
-                <p>Find interesting destinations for your next trip.</p>
-            </div>
-
-            <div class="feature-card">
-                <div class="feature-icon">💬</div>
-                <h3>AI Travel Assistant</h3>
-                <p>Get help planning your journey with a smart travel assistant.</p>
-            </div>
-        </div>
-    </section>
-
-    <section class="about section" id="about">
-        <div>
-            <span class="tagline">ABOUT SMARTTRAVEL</span>
-            <h2>Travel Planning Made Simpler</h2>
-        </div>
-
-        <p>
-            SmartTravel is a travel-planning project designed to help users
-            explore destinations, compare transport options and receive
-            personalised travel recommendations.
-        </p>
-    </section>
-
-    <footer class="footer">
-        <a href="{% url 'home' %}" class="logo">SmartTravel<span>.</span></a>
         <p>Making every journey smarter.</p>
-        <p>© 2026 SmartTravel. All rights reserved.</p>
+
+        <span>© 2026 SmartTravel. All rights reserved.</span>
+
     </footer>
 
-    <script src="{% static 'script.js' %}"></script>
-</body>
 
+    <script src="{% static 'script.js' %}"></script>
+
+</body>
 </html>

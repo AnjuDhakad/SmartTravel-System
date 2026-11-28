@@ -1,119 +1,765 @@
+{% extends 'base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Compare Transport Options | SmartTravel</title>
-  <link rel="stylesheet" href="{% static 'style.css' %}">
-  
-</head>
+{% block title %}Compare Transport Options | SmartTravel{% endblock %}
 
-<body>
-  <div class="wrap">
-    <h1>⚖️ Compare Transport Options</h1>
-    <p class="sub">See cost, time, emissions and comfort side by side &mdash; and get a smart recommendation.</p>
+{% block page_heading %}
+Compare Transport Options
+{% endblock %}
 
-    <div class="card">
-      <form method="get" action="{% url 'comparison:compare' %}">
-        <div><label for="origin">From</label><input id="origin" name="origin" value="{{ params.origin }}"
-            placeholder="e.g. Indore" required></div>
-        <div><label for="destination">To</label><input id="destination" name="destination"
-            value="{{ params.destination }}" placeholder="e.g. Bhopal" required></div>
-        <div><label for="passengers">Travellers</label><input id="passengers" name="passengers" type="number" min="1"
-            max="20" value="{{ params.passengers }}"></div>
-        <div>
-          <label for="priority">I care most about</label>
-          <select id="priority" name="priority">
-            {% for key, p in priorities.items %}
-            <option value="{{ key }}" {% if key == params.priority %}selected{% endif %}>
-              {{ p.label }}
-            </option>
-            {% endfor %}
-          </select>
-        </div>
-        <div><button type="submit">Compare</button></div>
-        <!-- <details style="grid-column: 1 / -1" {% if params.distance %}open{% endif %}>
-          <summary class="note" style="cursor:pointer">Optional: enter the distance manually</summary>
-          <div style="max-width:220px;margin-top:8px">
-            <label for="distance">Distance (km)</label>
-            <input id="distance" name="distance" type="number" step="0.1" min="0.1" value="{{ params.distance }}"
-              placeholder="Leave empty = automatic">
-          </div>
-        </details> -->
-      </form>
+{% block extra_css %}
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #20372d;
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 10% 15%, rgba(120, 190, 145, 0.18), transparent 30%),
+        radial-gradient(circle at 90% 85%, rgba(120, 180, 210, 0.16), transparent 30%),
+        linear-gradient(135deg, #e8f5ec 0%, #dcefe3 45%, #e8f1f5 100%);
+    background-attachment: fixed;
+}
+
+.page-content {
+    background: transparent;
+}
+
+.wrap {
+    max-width: 1250px;
+    margin: 0 auto;
+    padding: 10px 5px 40px;
+    background: transparent;
+}
+
+/* Back to Dashboard */
+
+.back-dashboard {
+    margin-bottom: 20px;
+    animation: fadeDown .6s ease;
+}
+
+.back-dashboard a {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 20px;
+    background: linear-gradient(135deg, #174d3a, #267a56);
+    color: white;
+    text-decoration: none;
+    border-radius: 11px;
+    font-size: 14px;
+    font-weight: 650;
+    box-shadow: 0 5px 14px rgba(23, 77, 58, .16);
+    transition: all .3s ease;
+}
+
+.back-dashboard a:hover {
+    transform: translateY(-3px);
+    background: linear-gradient(135deg, #267a56, #319b70);
+    box-shadow: 0 8px 18px rgba(23, 77, 58, .22);
+}
+
+.back-dashboard a span {
+    font-size: 19px;
+}
+
+/* Heading */
+
+.page-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 35px 38px;
+    border-radius: 24px;
+    background: linear-gradient(120deg, #174d3a, #267a56, #319b70);
+    color: white;
+    margin-bottom: 28px;
+    box-shadow: 0 12px 30px rgba(23, 77, 58, .16);
+    animation: fadeDown .7s ease;
+}
+
+.page-hero::before {
+    content: "🚆";
+    position: absolute;
+    right: 55px;
+    top: 15px;
+    font-size: 100px;
+    opacity: .13;
+    transform: rotate(-12deg);
+}
+
+.page-hero::after {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 50%;
+    right: 10px;
+    bottom: -150px;
+}
+
+.hero-label {
+    display: inline-block;
+    padding: 7px 13px;
+    border-radius: 30px;
+    background: rgba(255,255,255,.15);
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.page-hero h1 {
+    margin: 0 0 10px;
+    font-size: 32px;
+    color: white;
+    position: relative;
+    z-index: 1;
+}
+
+.page-hero p {
+    margin: 0;
+    color: #e0f4e9;
+    font-size: 15px;
+    max-width: 650px;
+    line-height: 1.7;
+    position: relative;
+    z-index: 1;
+}
+
+/* Tabs */
+
+.tf-tabs {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.tf-tabs a {
+    text-decoration: none;
+    padding: 12px 21px;
+    border-radius: 12px;
+    background: white;
+    color: #267a56;
+    font-weight: 650;
+    border: 1px solid #dcebe1;
+    transition: all .3s ease;
+    box-shadow: 0 4px 12px rgba(20, 70, 45, .04);
+}
+
+.tf-tabs a:hover {
+    transform: translateY(-3px);
+    border-color: #319b70;
+    box-shadow: 0 7px 17px rgba(30, 110, 70, .12);
+}
+
+.tf-tabs a.active {
+    background: #267a56;
+    color: white;
+    border-color: #267a56;
+}
+
+/* Cards */
+
+.card {
+    background: rgba(255,255,255,.95);
+    padding: 27px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+    border: 1px solid #e0ede4;
+    box-shadow: 0 8px 25px rgba(28, 75, 48, .07);
+    animation: fadeUp .7s ease;
+    transition: box-shadow .3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 12px 30px rgba(28, 75, 48, .11);
+}
+
+/* Search Form */
+
+.form-heading {
+    margin: 0 0 7px;
+    color: #174d3a;
+    font-size: 21px;
+}
+
+.form-description {
+    color: #7b9084;
+    margin: 0 0 24px;
+    font-size: 14px;
+}
+
+.card form {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    align-items: end;
+}
+
+.card form > div {
+    min-width: 0;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #315c45;
+    margin-bottom: 9px;
+}
+
+input, select {
+    width: 100%;
+    height: 47px;
+    padding: 0 14px;
+    border: 1px solid #d8e7dd;
+    border-radius: 11px;
+    background: #f9fcfa;
+    color: #294b37;
+    font-size: 14px;
+    outline: none;
+    transition: all .3s ease;
+}
+
+input:hover, select:hover {
+    border-color: #79b99a;
+    background: #fff;
+}
+
+input:focus, select:focus {
+    border-color: #319b70;
+    background: white;
+    box-shadow: 0 0 0 4px rgba(49, 155, 112, .12);
+    transform: translateY(-2px);
+}
+
+button[type="submit"] {
+    width: 100%;
+    height: 47px;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #267a56, #319b70);
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .3s ease;
+    box-shadow: 0 5px 13px rgba(38, 122, 86, .2);
+}
+
+button[type="submit"]:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 19px rgba(38, 122, 86, .3);
+}
+
+button[type="submit"]:active {
+    transform: scale(.97);
+}
+
+/* Error */
+
+.error {
+    padding: 15px 18px;
+    margin: 20px 0;
+    border-radius: 12px;
+    color: #a52e2e;
+    background: #fff0ef;
+    border: 1px solid #ffd2cf;
+    font-weight: 600;
+    animation: fadeUp .4s ease;
+}
+
+/* Recommendation */
+
+.reco {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #ffffff, #f0faf3);
+    border: 1px solid #cce8d5;
+    padding: 30px;
+}
+
+.reco::after {
+    content: "🏆";
+    position: absolute;
+    right: 35px;
+    top: 35px;
+    font-size: 65px;
+    opacity: .12;
+}
+
+.tag {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 30px;
+    background: #dff5e6;
+    color: #207447;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    margin-bottom: 12px;
+}
+
+.reco h2 {
+    color: #174d3a;
+    font-size: 27px;
+    margin: 0 0 12px;
+}
+
+.reco .sub {
+    color: #718579;
+    line-height: 1.8;
+    font-size: 14px;
+}
+
+.reco .sub strong {
+    color: #267a56;
+}
+
+/* Stats */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin: 25px 0;
+}
+
+.stat {
+    padding: 19px 14px;
+    background: white;
+    border: 1px solid #e0eee4;
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    transition: all .3s ease;
+}
+
+.stat:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 18px rgba(38, 122, 86, .1);
+    border-color: #9bcfb0;
+}
+
+.stat b {
+    font-size: 23px;
+    color: #267a56;
+}
+
+.stat span {
+    color: #829187;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.reco > strong {
+    display: block;
+    color: #315c45;
+    margin-bottom: 10px;
+}
+
+.reco ul {
+    padding-left: 22px;
+    color: #62796b;
+    line-height: 1.9;
+    font-size: 14px;
+}
+
+.reco li::marker {
+    color: #319b70;
+}
+
+/* Comparison Table */
+
+.table-heading {
+    color: #174d3a;
+    font-size: 21px;
+    margin: 0 0 20px;
+}
+
+.tbl-wrap {
+    overflow-x: auto;
+    border-radius: 13px;
+    border: 1px solid #e2ede5;
+}
+
+table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+    background: white;
+}
+
+thead {
+    background: linear-gradient(120deg, #174d3a, #267a56);
+    color: white;
+}
+
+th {
+    padding: 16px 14px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+td {
+    padding: 16px 14px;
+    border-bottom: 1px solid #edf2ee;
+    color: #52695b;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+tbody tr {
+    transition: background .25s ease;
+}
+
+tbody tr:hover {
+    background: #f2faf5;
+}
+
+tbody tr.best {
+    background: #eff9f1;
+}
+
+tbody tr.best td:first-child {
+    color: #267a56;
+    font-weight: 800;
+}
+
+td strong {
+    color: #315c45;
+}
+
+.badge {
+    display: inline-block;
+    margin-top: 6px;
+    margin-right: 4px;
+    padding: 4px 8px;
+    border-radius: 20px;
+    background: #e2f5e9;
+    color: #28754c;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* Score Bar */
+
+.bar {
+    width: 100px;
+    height: 8px;
+    background: #e7f0e9;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 6px;
+}
+
+.bar i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #267a56, #6bc68e);
+    border-radius: 20px;
+    animation: growBar 1.2s ease;
+}
+
+.note {
+    color: #829187;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 17px;
+}
+
+/* Animations */
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes growBar {
+    from { width: 0; }
+}
+
+/* Responsive */
+
+@media(max-width: 900px) {
+    .card form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .page-hero h1 {
+        font-size: 27px;
+    }
+}
+
+@media(max-width: 550px) {
+    .wrap {
+        padding: 10px 0 30px;
+    }
+
+    .page-hero {
+        padding: 27px 22px;
+    }
+
+    .page-hero h1 {
+        font-size: 23px;
+    }
+
+    .page-hero p {
+        font-size: 13px;
+    }
+
+    .page-hero::before {
+        right: 12px;
+        font-size: 65px;
+    }
+
+    .card {
+        padding: 19px;
+        border-radius: 16px;
+    }
+
+    .card form {
+        grid-template-columns: 1fr;
+    }
+
+    .stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .stat {
+        padding: 14px 11px;
+    }
+
+    .stat b {
+        font-size: 19px;
+    }
+
+    .reco h2 {
+        font-size: 22px;
+    }
+
+    .reco::after {
+        right: 15px;
+        font-size: 45px;
+    }
+
+    .tf-tabs a {
+        padding: 10px 13px;
+        font-size: 12px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="wrap">
+
+
+    <!-- Page Heading -->
+    <div class="page-hero">
+        <span class="hero-label">SMARTTRAVEL • SMART COMPARISON</span>
+        <h1>⚖️ Compare Transport Options</h1>
+        <p>Compare different travel modes, explore estimated fares, travel time, CO₂ emissions and comfort to find the best way to reach your destination.</p>
     </div>
 
-    {% if error %}<div class="error">⚠️ {{ error }}</div>{% endif %}
+    <!-- Tabs -->
+    <div class="tf-tabs">
+        <a class="active" href="{% url 'comparison:compare' %}">🚍 All Transport Modes</a>
+
+        <a href="{% url 'comparison:train_flight' %}?origin={{ params.origin|urlencode }}&amp;destination={{ params.destination|urlencode }}&amp;passengers={{ params.passengers|urlencode }}">✈️ Train vs Flight</a>
+    </div>
+
+    <!-- Search Form -->
+    <div class="card">
+        <h2 class="form-heading">🧭 Plan Your Journey</h2>
+        <p class="form-description">Enter your travel details to compare available transport options.</p>
+
+        <form method="get" action="{% url 'comparison:compare' %}">
+
+            <div>
+                <label for="origin">📍 From</label>
+                <input id="origin" name="origin" value="{{ params.origin }}" placeholder="e.g. Indore" required>
+            </div>
+
+            <div>
+                <label for="destination">🏁 To</label>
+                <input id="destination" name="destination" value="{{ params.destination }}" placeholder="e.g. Bhopal" required>
+            </div>
+
+            <div>
+                <label for="passengers">👥 Travellers</label>
+                <input id="passengers" name="passengers" type="number" min="1" max="20" value="{{ params.passengers }}">
+            </div>
+
+            <div>
+                <label for="priority">⭐ I care most about</label>
+                <select id="priority" name="priority">
+                    {% for key, p in priorities.items %}
+                    <option value="{{ key }}" {% if key == params.priority %}selected{% endif %}>
+                        {{ p.label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <button type="submit">⚖️ Compare Transport</button>
+            </div>
+
+        </form>
+    </div>
+
+    {% if error %}
+    <div class="error">⚠️ {{ error }}</div>
+    {% endif %}
 
     {% if result %}
+
+    <!-- Recommended Option -->
     <div class="card reco">
-      <span class="tag">RECOMMENDED</span>
-      <h2>{{ result.best.icon }} {{ result.best.label }}</h2>
-      <div class="sub">
-        {% if distance_info %}
-        📍 {{ distance_info.from_name }} → {{ distance_info.to_name }}<br>
-        <strong>{{ result.distance_km|floatformat:"-1" }} km</strong> &middot; {{ distance_info.source_label }}
-        {% else %}
-        {{ params.origin|default:"Start" }} → {{ params.destination|default:"Destination" }} &middot; <strong>{{
-          result.distance_km|floatformat:"-1" }} km</strong> (entered manually)
-        {% endif %}
-      </div>
-      <div class="stats">
-        <div class="stat"><b>₹{{ result.best.cost|floatformat:0 }}</b><span>Total cost</span></div>
-        <div class="stat"><b>{{ result.best.time_display }}</b><span>Door-to-door time</span></div>
-        <div class="stat"><b>{{ result.best.co2_kg|floatformat:1 }} kg</b><span>CO₂</span></div>
-        <div class="stat"><b>{{ result.best.comfort }}/10</b><span>Comfort</span></div>
-      </div>
-      <strong>Why this option?</strong>
-      <ul>{% for r in result.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
-    </div>
 
-    <div class="card">
-      <h3 style="margin-top:0">All options compared</h3>
-      <div class="tbl-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Mode</th>
-              <th>Cost</th>
-              <th>Time</th>
-              <th>CO₂</th>
-              <th>Comfort</th>
-              <th>Match score</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for o in result.options %}
-            <tr class="{% if forloop.first %}best{% endif %}">
-              <td>{{ forloop.counter }}</td>
-              <td><strong>{{ o.icon }} {{ o.label }}</strong>
-                <br>{% for b in o.badges %}
-                <span class="badge">{{ b }}</span>
-                {% endfor %}
-              </td>
-              <td>₹{{ o.cost|floatformat:0 }}</td>
-              <td>{{ o.time_display }}</td>
-              <td>{{ o.co2_kg|floatformat:1 }} kg</td>
-              <td>{{ o.comfort }}/10</td>
-              <td>
-                <div class="bar">
-                  <i style="width: {{ o.score|floatformat:0 }}%"></i>
-                </div>
-                <span>{{ o.score|floatformat:0 }}/100</span>
-              </td>
-            </tr>
+        <span class="tag">🏆 RECOMMENDED FOR YOUR JOURNEY</span>
+
+        <h2>{{ result.best.icon }} {{ result.best.label }}</h2>
+
+        <div class="sub">
+            {% if distance_info %}
+            📍 {{ distance_info.from_name }} → {{ distance_info.to_name }}<br>
+            <strong>{{ result.distance_km|floatformat:"-1" }} km</strong> &middot; {{ distance_info.source_label }}
+            {% else %}
+            {{ params.origin|default:"Start" }} → {{ params.destination|default:"Destination" }} &middot;
+            <strong>{{ result.distance_km|floatformat:"-1" }} km</strong> (entered manually)
+            {% endif %}
+        </div>
+
+        <div class="stats">
+
+            <div class="stat">
+                <b>₹{{ result.best.cost|floatformat:0 }}</b>
+                <span>💰 Total Cost</span>
+            </div>
+
+            <div class="stat">
+                <b>{{ result.best.time_display }}</b>
+                <span>⏱️ Door-to-door Time</span>
+            </div>
+
+            <div class="stat">
+                <b>{{ result.best.co2_kg|floatformat:1 }} kg</b>
+                <span>🌱 CO₂ Emissions</span>
+            </div>
+
+            <div class="stat">
+                <b>{{ result.best.comfort }}/10</b>
+                <span>🛋️ Comfort Rating</span>
+            </div>
+
+        </div>
+
+        <strong>💡 Why this option?</strong>
+
+        <ul>
+            {% for r in result.reasons %}
+            <li>{{ r }}</li>
             {% endfor %}
-          </tbody>
-        </table>
-      </div>
-      <p class="note">Estimates for {{ result.passengers }} traveller{{ result.passengers|pluralize }}. Time includes
-        waiting/boarding. Costs are approximate (₹).</p>
-    </div>
-    {% endif %}
-  </div>
-</body>
+        </ul>
 
-</html>
+    </div>
+
+    <!-- Comparison Table -->
+    <div class="card">
+
+        <h3 class="table-heading">📊 All Transport Options Compared</h3>
+
+        <div class="tbl-wrap">
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Transport Mode</th>
+                        <th>Cost</th>
+                        <th>Travel Time</th>
+                        <th>CO₂</th>
+                        <th>Comfort</th>
+                        <th>Match Score</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for o in result.options %}
+
+                    <tr class="{% if forloop.first %}best{% endif %}">
+
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>
+                            <strong>{{ o.icon }} {{ o.label }}</strong>
+                            <br>
+                            {% for b in o.badges %}
+                            <span class="badge">{{ b }}</span>
+                            {% endfor %}
+                        </td>
+
+                        <td><strong>₹{{ o.cost|floatformat:0 }}</strong></td>
+                        <td>{{ o.time_display }}</td>
+                        <td>{{ o.co2_kg|floatformat:1 }} kg</td>
+                        <td>{{ o.comfort }}/10</td>
+
+                        <td>
+                            <div class="bar">
+                                <i style="width: {{ o.score|floatformat:0 }}%"></i>
+                            </div>
+                            <span>{{ o.score|floatformat:0 }}/100</span>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        <p class="note">
+            ℹ️ Estimates for {{ result.passengers }} traveller{{ result.passengers|pluralize }}.
+            Time includes waiting/boarding. Costs are approximate (₹).
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

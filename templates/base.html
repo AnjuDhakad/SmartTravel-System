@@ -1,0 +1,336 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}SmartTravel{% endblock %}</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f3;
+            color: #26352c;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #174b36;
+            color: white;
+            padding: 25px 16px;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: 0.3s;
+        }
+
+        .sidebar-brand {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            padding: 10px 0 28px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 25px;
+        }
+
+        .sidebar-brand span {
+            color: #a8d5b5;
+        }
+
+        .menu-heading {
+            font-size: 11px;
+            color: #a8c7b5;
+            letter-spacing: 1.5px;
+            margin: 15px 12px;
+            text-transform: uppercase;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #e8f5ec;
+            text-decoration: none;
+            padding: 14px 15px;
+            margin-bottom: 7px;
+            border-radius: 9px;
+            font-size: 14px;
+            transition: 0.3s ease;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #2d7955;
+            color: white;
+            transform: translateX(3px);
+        }
+
+        .sidebar-icon {
+            font-size: 19px;
+            min-width: 23px;
+            text-align: center;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            transition: 0.3s;
+        }
+
+        /* TOP NAVBAR */
+
+        .topbar {
+            background: white;
+            height: 75px;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 500;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .topbar h3 {
+            color: #246b4b;
+            font-size: 19px;
+        }
+
+        .welcome-text {
+            color: #718078;
+            font-size: 13px;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: #246b4b;
+            color: white;
+            border: none;
+            padding: 9px 12px;
+            border-radius: 7px;
+            font-size: 19px;
+            cursor: pointer;
+        }
+
+        /* PAGE CONTENT */
+
+        .page-content {
+            padding: 30px;
+            min-height: calc(100vh - 75px);
+        }
+
+        /* FOOTER */
+
+        .main-footer {
+            text-align: center;
+            padding: 20px;
+            color: #718078;
+            font-size: 13px;
+        }
+
+        /* MOBILE RESPONSIVE */
+
+        .sidebar-overlay {
+            display: none;
+        }
+
+        @media(max-width: 900px) {
+
+            .sidebar {
+                left: -260px;
+            }
+
+            .sidebar.show {
+                left: 0;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .sidebar-overlay.show {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.4);
+                z-index: 900;
+            }
+
+            .page-content {
+                padding: 20px;
+            }
+        }
+
+        @media(max-width: 550px) {
+
+            .topbar {
+                padding: 0 15px;
+                height: 65px;
+            }
+
+            .topbar h3 {
+                font-size: 16px;
+            }
+
+            .welcome-text {
+                display: none;
+            }
+
+            .page-content {
+                padding: 15px;
+            }
+        }
+
+    </style>
+
+    {% block extra_css %}{% endblock %}
+
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+            ✈ SmartTravel<span>.</span>
+        </div>
+
+        <p class="menu-heading">Main Menu</p>
+
+        <a href="/dashboard/" class="{% if request.path == '/dashboard/' %}active{% endif %}">
+            <span class="sidebar-icon">🏠</span>
+            Dashboard
+        </a>
+
+        <a href="/profile/" class="{% if request.path == '/profile/' %}active{% endif %}">
+            <span class="sidebar-icon">👤</span>
+            My Profile
+        </a>
+
+        <p class="menu-heading">Travel Services</p>
+
+        <a href="/travel/" class="{% if request.path == '/travel/' %}active{% endif %}">
+            <span class="sidebar-icon">🗺️</span>
+            Search Routes
+        </a>
+
+        <a href="/compare/" class="{% if request.path == '/compare/' %}active{% endif %}">
+            <span class="sidebar-icon">⚖️</span>
+            Compare Transport
+        </a>
+
+        <a href="/agent/" class="{% if request.path == '/agent/' %}active{% endif %}">
+            <span class="sidebar-icon">🤖</span>
+            Travel Assistant
+        </a>
+
+        <a href="/hotel-predict/" class="{% if request.path == '/hotel-predict/' %}active{% endif %}">
+            <span class="sidebar-icon">🏨</span>
+            Hotel Price Prediction
+        </a>
+
+        <p class="menu-heading">Your Experience</p>
+
+        <a href="/feedback/" class="{% if request.path == '/feedback/' %}active{% endif %}">
+            <span class="sidebar-icon">⭐</span>
+            Feedback & Ratings
+        </a>
+
+        {% if request.user.is_authenticated %}
+        <a href="{% url 'logout' %}">
+            <span class="sidebar-icon">↪</span>
+            Log out
+        </a>
+        {% endif %}
+
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- MAIN AREA -->
+
+    <div class="main-content">
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    ☰
+                </button>
+
+                <h3>
+                    {% block page_heading %}
+                    SmartTravel
+                    {% endblock %}
+                </h3>
+
+            </div>
+
+            <div class="welcome-text">
+                ✈ Travel Smart, Travel Better
+            </div>
+
+        </header>
+
+        <!-- PAGE CONTENT -->
+
+        <main class="page-content">
+
+            {% block content %}
+            {% endblock %}
+
+        </main>
+
+        <footer class="main-footer">
+            © 2026 SmartTravel | Your Journey, Made Smarter ✈️
+        </footer>
+
+    </div>
+
+    <script>
+
+        function toggleSidebar() {
+
+            document.getElementById("sidebar").classList.toggle("show");
+
+            document.getElementById("sidebarOverlay").classList.toggle("show");
+
+        }
+
+    </script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

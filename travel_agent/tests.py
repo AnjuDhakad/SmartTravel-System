@@ -109,7 +109,7 @@ class TravelAgentServiceTests(TestCase):
         self.assertEqual(result["context_city"], "Bhopal")
 
     def test_message_in_another_language_works_through_groq(self, understand, hotels, attractions, city):
-        # Groq turns the Hinglish message into clean intents and a city.
+        
         understand.return_value = fake_understanding(["places"], city="Bhopal")
         result = process_travel_request("Bhopal mein ghumne ki jagah batao")
 

@@ -17,4 +17,4 @@ def bookings_home(request):
         "cancelled_bookings": bookings.filter(status="Cancelled").count(),
     }
 
-    return render(request, "bookings.html", context)
+    return render(request, "booking_options.html", context)

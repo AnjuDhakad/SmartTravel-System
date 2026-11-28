@@ -4,5 +4,5 @@ from . import views
 app_name = "bookings"
 
 urlpatterns = [
-    path("", views.bookings_home, name="home"),
+    path("bookings_home/", views.bookings_home, name="home"),
 ]

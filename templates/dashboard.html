@@ -1,152 +1,487 @@
+{% extends 'base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block title %}Dashboard | SmartTravel{% endblock %}
 
-    <title>Dashboard | SmartTravel</title>
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'style.css' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+{% endblock %}
 
-    <link rel="stylesheet" href="{% static 'style.css' %}">
+{% block page_heading %}
+Dashboard
+{% endblock %}
 
-</head>
+{% block extra_css %}
 
-<body>
+<style>
+body {
+    font-family: 'DM Sans', Arial, sans-serif;
+}
 
-    <!-- Navigation Bar -->
-    <nav class="navbar">
+.page-content {
+    background: linear-gradient(135deg, #f4f7f3, #edf4ed);
+}
 
-        <a href="{% url 'home' %}" class="logo">
-            SmartTravel<span>.</span>
-        </a>
+/* WELCOME SECTION */
 
-        <div class="nav-links">
-            <!-- <a href="{% url 'dashboard' %}">Dashboard</a> -->
-            <!-- <a href="{% url 'comparison:compare' %}">Compare Travel</a> -->
-            <a href="{% url 'profile' %}">My Profile</a>
-            <a href="{% url 'logout' %}" class="nav-btn">Logout</a>
-        </div>
+.dashboard-container {
+    max-width: 1250px;
+    margin: auto;
+    animation: fadeUp 0.7s ease both;
+}
 
-    </nav>
+.welcome-banner {
+    position: relative;
+    overflow: hidden;
+    padding: 45px 42px;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #174b36, #246b4b, #438866);
+    color: white;
+    box-shadow: 0 12px 30px rgba(23,75,54,0.17);
+    margin-bottom: 35px;
+}
 
-    <!-- Dashboard Content -->
-    <main class="dashboard-container">
+.welcome-banner::before {
+    content: "✈";
+    position: absolute;
+    right: 55px;
+    top: 5px;
+    font-size: 150px;
+    opacity: 0.10;
+    transform: rotate(-15deg);
+}
 
-        <span class="tagline">YOUR PERSONAL TRAVEL SPACE</span>
+.welcome-banner::after {
+    content: "";
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    right: 150px;
+    bottom: -170px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50%;
+}
+
+.tagline {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 8px 15px;
+    border-radius: 30px;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.welcome-banner h1 {
+    font-size: clamp(27px, 4vw, 39px);
+    margin: 0 0 13px;
+    font-weight: 800;
+    position: relative;
+    z-index: 1;
+}
+
+.welcome-banner p {
+    font-size: 15px;
+    line-height: 1.8;
+    color: #e0eee5;
+    max-width: 520px;
+    margin: 0;
+    position: relative;
+    z-index: 1;
+}
+
+.welcome-highlight {
+    color: #c8edce;
+}
+
+/* SECTION TITLE */
+
+.section-title {
+    margin: 35px 0 22px;
+}
+
+.section-title h2 {
+    font-size: 23px;
+    color: #174b36;
+    margin-bottom: 7px;
+}
+
+.section-title p {
+    color: #7a8980;
+    font-size: 14px;
+}
+
+/* DASHBOARD GRID */
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+/* FEATURE CARDS */
+
+.feature-card {
+    position: relative;
+    background: rgba(255,255,255,0.95);
+    padding: 28px;
+    border-radius: 17px;
+    border: 1px solid #e4ede5;
+    box-shadow: 0 5px 18px rgba(31,75,49,0.045);
+    transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+    animation: fadeUp 0.7s ease both;
+    overflow: hidden;
+}
+
+.feature-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 4px;
+    height: 0;
+    background: #3b9566;
+    transition: height 0.35s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 16px 32px rgba(31,75,49,0.12);
+    border-color: #b9d8c2;
+}
+
+.feature-card:hover::before {
+    height: 100%;
+}
+
+.feature-card:nth-child(1) { animation-delay: 0.1s; }
+.feature-card:nth-child(2) { animation-delay: 0.2s; }
+.feature-card:nth-child(3) { animation-delay: 0.3s; }
+.feature-card:nth-child(4) { animation-delay: 0.4s; }
+.feature-card:nth-child(5) { animation-delay: 0.5s; }
+
+/* ICONS */
+
+.feature-icon {
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eaf4ec;
+    border-radius: 15px;
+    font-size: 28px;
+    margin-bottom: 20px;
+    transition: transform 0.35s ease, background 0.35s ease;
+}
+
+.feature-card:hover .feature-icon {
+    transform: rotate(-7deg) scale(1.1);
+    background: #d9eddf;
+}
+
+/* CARD TEXT */
+
+.feature-card h3 {
+    font-size: 19px;
+    color: #174b36;
+    margin: 0 0 12px;
+}
+
+.feature-card p {
+    font-size: 13.5px;
+    line-height: 1.8;
+    color: #77857b;
+    min-height: 70px;
+    margin-bottom: 22px;
+}
+
+/* BUTTONS */
+
+.feature-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 19px;
+    border-radius: 9px;
+    background: linear-gradient(120deg, #246b4b, #39845e);
+    color: white !important;
+    text-decoration: none !important;
+    font-size: 13px;
+    font-weight: 700;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(36,107,75,0.15);
+}
+
+.feature-btn:hover {
+    background: linear-gradient(120deg, #174b36, #246b4b);
+    transform: translateY(-3px);
+    box-shadow: 0 7px 16px rgba(36,107,75,0.25);
+}
+
+/* HOTEL CARD */
+
+.hotel-card {
+    background: linear-gradient(145deg, #ffffff, #f1f8f2);
+}
+
+.hotel-card .feature-icon {
+    background: #e2f2e6;
+}
+
+/* FEEDBACK CARD */
+
+.dashboard-footer {
+    display: none;
+}
+
+/* ANIMATIONS */
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 850px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .welcome-banner {
+        padding: 35px 25px;
+    }
+}
+
+@media(max-width: 600px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome-banner {
+        padding: 30px 22px;
+    }
+
+    .welcome-banner::before {
+        right: 15px;
+        font-size: 100px;
+    }
+
+    .feature-card {
+        padding: 23px;
+    }
+
+    .section-title h2 {
+        font-size: 20px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    .dashboard-container,
+    .feature-card {
+        animation: none;
+    }
+
+    .feature-card,
+    .feature-btn,
+    .feature-icon {
+        transition: none;
+    }
+}
+
+/* Attractive Dashboard Background */
+.main-content {
+    background:
+        radial-gradient(ellipse at 15% 15%, rgba(103, 196, 151, 0.18), transparent 35%),
+        radial-gradient(ellipse at 85% 25%, rgba(116, 180, 220, 0.16), transparent 38%),
+        radial-gradient(ellipse at 55% 90%, rgba(167, 220, 188, 0.20), transparent 40%),
+        linear-gradient(135deg, #f3faf5, #edf5f1, #f2f7fb);
+
+    min-height: 100vh;
+}
+
+/* Soft background effect */
+.page-content {
+    background: transparent;
+}
+
+/* Cards with a clean glass-like finish */
+.feature-card {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(52, 130, 91, 0.12);
+}
+
+/* Smooth background transition */
+.main-content {
+    transition: background 0.4s ease;
+}
+</style>
+
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <!-- WELCOME BANNER -->
+
+    <section class="welcome-banner">
+
+        <span class="tagline">
+            ✦ YOUR PERSONAL TRAVEL SPACE
+        </span>
 
         <h1>
-            Welcome, {{ request.user.first_name|default:request.user.username }}! 👋
+            Welcome,
+            <span class="welcome-highlight">
+                {{ request.user.first_name|default:request.user.username }}!
+            </span>
+            👋
         </h1>
 
-        <p class="welcome-text">
-            Where would you like to go next?
-            Plan your journey with SmartTravel.
+        <p>
+            Your next adventure starts here.
+            Explore destinations, compare transport options,
+            discover smarter routes and plan your perfect journey
+            with SmartTravel.
         </p>
 
-        <!-- Feature Cards -->
-        <div class="dashboard-grid">
+    </section>
 
-            <!-- Search Routes -->
-            <div class="feature-card">
+    <!-- SECTION HEADING -->
 
-                <div class="feature-icon">🗺️</div>
+    <div class="section-title">
 
-                <h3>Search Routes</h3>
+        <h2>Explore SmartTravel ✨</h2>
 
-                <p>
-                    Enter your source and destination to explore
-                    transport options for your journey.
-                </p>
+        <p>
+            Everything you need for a smarter and better travel experience.
+        </p>
 
-                <a href="{% url 'travel:travel_search' %}" class="feature-btn">
-                    Search Route →
-                </a>
+    </div>
 
-            </div>
+    <!-- FEATURE CARDS -->
 
-            <!-- Compare Transport -->
-            <div class="feature-card">
+    <div class="dashboard-grid">
 
-                <div class="feature-icon">⚖️</div>
+        <!-- SEARCH ROUTES -->
 
-                <h3>Compare Transport</h3>
+        <div class="feature-card">
 
-                <p>
-                    Get automatic route distances and compare travel modes
-                    by cost, time, emissions and comfort.
-                </p>
+            <div class="feature-icon">🗺️</div>
 
-                <a href="{% url 'comparison:compare' %}" class="feature-btn">
-                    Compare a Route →
-                </a>
+            <h3>Search Routes</h3>
 
-            </div>
+            <p>
+                Enter your source and destination to explore
+                transport options and find the best route
+                for your journey.
+            </p>
 
-            <!-- AI Recommendations -->
-            <!-- <div class="feature-card">
-
-                <div class="feature-icon">🤖</div>
-
-                <h3>AI Recommendations</h3>
-
-                <p>
-                    Discover travel destinations and explore
-                    suggestions for your next trip.
-                </p>
-
-                <a href="/recommendations/"
-                   class="feature-btn">
-                    Explore Recommendations →
-                </a>
-
-            </div> -->
-
-            <!-- My Bookings -->
-            <!-- <div class="feature-card">
-
-                <div class="feature-icon">🎫</div>
-
-                <h3>My Trips</h3>
-
-                <p>
-                    View your travel booking information
-                    and manage your journey details.
-                </p>
-
-                <a href="{% url 'saved_trips' %}" class="feature-btn">
-                    View My Saved Trips →
-                </a>
-
-            </div> -->
-
-            <!-- Travel Assistant -->
-            <div class="feature-card">
-
-                <div class="feature-icon">💬</div>
-
-                <h3>Travel Assistant</h3>
-
-                <p>
-                    Get assistance with travel planning,
-                    destinations and journey-related questions.
-                </p>
-
-                <a href="/assistant/" class="feature-btn">
-                    Open Assistant →
-                </a>
-
-            </div>
+            <a href="{% url 'travel:travel_search' %}" class="feature-btn">
+                Search Route <span>→</span>
+            </a>
 
         </div>
 
-    </main>
+        <!-- COMPARE TRANSPORT -->
 
-    <!-- Footer -->
-    <footer class="dashboard-footer">
-        © 2026 SmartTravel | Your Journey, Made Smarter ✈️
-    </footer>
+        <div class="feature-card">
 
-</body>
+            <div class="feature-icon">⚖️</div>
 
-</html>
+            <h3>Compare Transport</h3>
+
+            <p>
+                Compare different travel modes by distance,
+                estimated cost, travel time, emissions
+                and comfort.
+            </p>
+
+            <a href="/compare/" class="feature-btn">
+                Compare Routes <span>→</span>
+            </a>
+
+        </div>
+
+        <!-- TRAVEL ASSISTANT -->
+
+        <div class="feature-card">
+
+            <div class="feature-icon">🤖</div>
+
+            <h3>AI Travel Assistant</h3>
+
+            <p>
+                Get smart assistance with travel planning,
+                destinations and journey-related questions
+                using your AI assistant.
+            </p>
+
+            <a href="/agent/" class="feature-btn">
+                Open Assistant <span>→</span>
+            </a>
+
+        </div>
+
+        <!-- HOTEL PRICE PREDICTION -->
+
+        <div class="feature-card hotel-card">
+
+            <div class="feature-icon">🏨</div>
+
+            <h3>Hotel Price Prediction</h3>
+
+            <p>
+                Estimate hotel room prices using Artificial
+                Intelligence and Random Forest Machine Learning
+                before planning your stay.
+            </p>
+
+            <a href="/hotel-predict/" class="feature-btn">
+                Predict Hotel Price <span>→</span>
+            </a>
+
+        </div>
+
+        <!-- FEEDBACK -->
+
+        <div class="feature-card">
+
+            <div class="feature-icon">⭐</div>
+
+            <h3>Feedback &amp; Ratings</h3>
+
+            <p>
+                Share your experience, rate our services
+                and help us make SmartTravel more useful
+                for every traveller.
+            </p>
+
+            <a href="/feedback/" class="feature-btn">
+                Give Feedback <span>→</span>
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

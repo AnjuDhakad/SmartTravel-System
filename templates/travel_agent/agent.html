@@ -1,390 +1,1178 @@
+{% extends 'base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Travel | AI Travel Agent</title>
-    
-    <link rel="stylesheet" href="{% static 'style.css' %}">
-    
-</head>
-<body>
-    <header class="navbar">
-        <a href="/agent/" class="brand">
-            <div class="brand-icon">✈</div>
-            <div>
-                <h1>Smart Travel</h1>
-                <p>TRAVEL SMARTER</p>
-            </div>
+
+{% block title %}Smart Travel | AI Travel Agent{% endblock %}
+{% block page_heading %}AI Travel Assistant{% endblock %}
+
+{% block extra_css %}
+<style>
+    .back-dashboard {
+        margin-bottom: 20px;
+    }
+
+    .back-dashboard a {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 11px 20px;
+        background: linear-gradient(135deg, #174d3a, #267a56);
+        color: white;
+        text-decoration: none;
+        border-radius: 11px;
+        font-size: 14px;
+        font-weight: 650;
+        box-shadow: 0 5px 14px rgba(23, 77, 58, .16);
+        transition: all .3s ease;
+    }
+
+    .back-dashboard a:hover {
+        transform: translateY(-3px);
+        background: linear-gradient(135deg, #267a56, #319b70);
+        box-shadow: 0 8px 18px rgba(23, 77, 58, .22);
+    }
+
+    .travel-hero {
+        padding: 38px 35px;
+        margin-bottom: 25px;
+        border-radius: 22px;
+        background: linear-gradient(125deg, #174d3a, #267a56, #319b70);
+        color: white;
+        box-shadow: 0 12px 30px rgba(23, 77, 58, .15);
+        position: relative;
+        overflow: hidden;
+        animation: fadeDown .6s ease;
+    }
+
+    .travel-hero::after {
+        content: "✈";
+        position: absolute;
+        right: 55px;
+        top: 15px;
+        font-size: 115px;
+        opacity: .12;
+        transform: rotate(-12deg);
+    }
+
+    .travel-hero .badge {
+        display: inline-block;
+        padding: 8px 15px;
+        background: rgba(255,255,255,.16);
+        border: 1px solid rgba(255,255,255,.2);
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+    }
+
+    .travel-hero h2 {
+        margin: 20px 0 12px;
+        font-size: clamp(26px, 4vw, 39px);
+        line-height: 1.25;
+        color: white;
+    }
+
+    .travel-hero h2 span {
+        color: #c8f5d8;
+    }
+
+    .travel-hero p {
+        max-width: 650px;
+        margin: 0;
+        color: #e1f5e9;
+        font-size: 15px;
+        line-height: 1.8;
+    }
+
+    .assistant-card {
+        display: flex;
+        flex-direction: column;
+        min-height: 800px;
+        height: min(94vh, 1100px);
+        box-sizing: border-box;
+        padding: 25px;
+        border-radius: 20px;
+        background: rgba(255,255,255,.94);
+        border: 1px solid rgba(38,122,86,.13);
+        box-shadow: 0 10px 30px rgba(23,77,58,.09);
+        animation: fadeUp .6s ease;
+    }
+
+    .assistant-heading {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        padding-bottom: 17px;
+        border-bottom: 1px solid #e7ece4;
+    }
+
+    .assistant-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 15px;
+        background: linear-gradient(135deg, #d9f2e2, #bce5cd);
+        color: #174d3a;
+        font-size: 24px;
+    }
+
+    .assistant-heading h3 {
+        margin: 0 0 5px;
+        color: #174d3a;
+        font-size: 20px;
+    }
+
+    .assistant-heading p {
+        margin: 0;
+        color: #718078;
+        font-size: 13px;
+    }
+
+    .new-chat-button {
+        margin-left: auto;
+        padding: 10px 15px;
+        border: 1px solid #cde5d5;
+        border-radius: 9px;
+        background: #f0faf3;
+        color: #267a56;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: .3s;
+    }
+
+    .new-chat-button:hover {
+        background: #267a56;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .chat-panel {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        width: 100%;
+        min-height: 0;
+        margin: 18px 0 0;
+        gap: 12px;
+        overflow: hidden;
+    }
+
+    .chat-panel #conversation {
+        flex: 1;
+        width: 100%;
+        min-height: 420px;
+        margin: 0;
+        padding: 8px 10px 16px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        scroll-behavior: smooth;
+        box-sizing: border-box;
+    }
+
+    .chat-panel #chat-form {
+        width: 100%;
+        margin: 0;
+        padding: 12px 0 0;
+        border-top: 1px solid #e7ece4;
+        box-sizing: border-box;
+    }
+
+    .chat-panel #travel_request {
+        width: 100%;
+        min-height: 76px;
+        max-height: 120px;
+        box-sizing: border-box;
+        padding: 13px;
+        border: 1px solid #cfe2d5;
+        border-radius: 11px;
+        outline: none;
+        resize: vertical;
+        font-family: inherit;
+        font-size: 14px;
+        background: #fbfefb;
+        color: #20372d;
+        transition: .3s;
+    }
+
+    .chat-panel #travel_request:focus {
+        border-color: #319b70;
+        box-shadow: 0 0 0 3px rgba(49,155,112,.12);
+    }
+
+    .chat-panel .form-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 10px;
+    }
+
+    .chat-panel .form-hint {
+        margin: 0;
+    }
+
+    .chat-panel .submit-button {
+        padding: 12px 22px;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #174d3a, #319b70);
+        color: white;
+        font-size: 14px;
+        font-weight: 650;
+        cursor: pointer;
+        transition: .3s;
+    }
+
+    .chat-panel .submit-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(23,77,58,.2);
+    }
+
+    .chat-panel .submit-button:disabled {
+        opacity: .6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .chat-panel .response-title {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 8px 0;
+        background: #fffefa;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .chat-panel .response-title span {
+        color: #319b70;
+        font-size: 20px;
+    }
+
+    .chat-panel .response-title h3 {
+        margin: 0;
+        color: #174d3a;
+        font-size: 16px;
+    }
+
+    .chat-panel .chat-bubble,
+    .chat-panel .route-options,
+    .chat-panel .attractions-section {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .chat-bubble {
+        width: fit-content;
+        max-width: 85%;
+        padding: 13px 16px;
+        margin: 12px 0;
+        border-radius: 13px;
+        line-height: 1.6;
+        font-size: 14px;
+        animation: fadeUp .3s ease;
+    }
+
+    .chat-bubble strong {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 12px;
+    }
+
+    .chat-bubble p {
+        margin: 0;
+        white-space: pre-wrap;
+    }
+
+    .user-bubble {
+        margin-left: auto;
+        background: #e3f3e9;
+        color: #174d3a;
+        border-bottom-right-radius: 3px;
+    }
+
+    .assistant-bubble {
+        margin-right: auto;
+        background: #f0f5f0;
+        color: #263b30;
+        border-bottom-left-radius: 3px;
+    }
+
+    .route-options,
+    .attractions-section {
+        padding: 17px;
+        margin: 15px 0;
+        border: 1px solid #dcece1;
+        border-radius: 14px;
+        background: #fbfefb;
+    }
+
+    .route-options h4,
+    .attractions-section h4 {
+        margin: 0 0 12px;
+        color: #174d3a;
+        font-size: 16px;
+    }
+
+    .route-options p {
+        color: #68786e;
+        font-size: 13px;
+    }
+
+    .route-options-grid,
+    .attractions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 12px;
+        margin-top: 12px;
+    }
+
+    .route-option,
+    .attraction-card {
+        padding: 15px;
+        border: 1px solid #e0ece3;
+        border-radius: 12px;
+        background: white;
+        transition: .3s;
+    }
+
+    .route-option:hover,
+    .attraction-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 7px 17px rgba(23,77,58,.09);
+        border-color: #a9d4b7;
+    }
+
+    .route-option h5,
+    .attraction-card h5 {
+        margin: 0 0 9px;
+        color: #267a56;
+        font-size: 15px;
+    }
+
+    .route-option p,
+    .attraction-card p {
+        margin: 6px 0;
+        color: #65766b;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .attraction-category {
+        display: inline-block;
+        margin-bottom: 8px;
+        padding: 5px 9px;
+        border-radius: 20px;
+        background: #e8f6ed;
+        color: #267a56;
+        font-size: 11px;
+        font-weight: 650;
+    }
+
+    .attraction-link {
+        display: inline-block;
+        margin: 7px 7px 0 0;
+        color: #267a56;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .attraction-link:hover {
+        color: #174d3a;
+        text-decoration: underline;
+    }
+
+    .predict-price-button {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 10px 17px;
+        border-radius: 8px;
+        background: #246b4b;
+        color: white;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .predict-price-button:hover {
+        background: #174d35;
+        transform: translateY(-1px);
+    }
+
+    .assistant-card > .examples {
+        margin-top: 16px;
+    }
+
+    .examples {
+        padding: 15px;
+        border-radius: 13px;
+        background: #f3faf5;
+    }
+
+    .examples-title {
+        margin: 0 0 12px;
+        color: #688174;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 1px;
+    }
+
+    .prompt-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+    }
+
+    .prompt {
+        padding: 10px 13px;
+        border: 1px solid #d4e8da;
+        border-radius: 9px;
+        background: white;
+        color: #267a56;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: .3s;
+    }
+
+    .prompt:hover {
+        background: #267a56;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .form-hint {
+        color: #7a8980;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .assistant-card > p.form-hint {
+        margin-top: 12px;
+    }
+
+    .assistant-card > p.form-hint a {
+        color: #267a56;
+        font-weight: 650;
+        text-decoration: none;
+    }
+
+    .typing-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .typing-dots {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .typing-dots span {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #668573;
+        animation: typingBounce 1.2s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .typing-dots span:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+
+    .typing-text {
+        font-size: 13px;
+        color: #748078;
+    }
+
+    @keyframes typingBounce {
+        0%, 80%, 100% {
+            transform: translateY(0);
+            opacity: .4;
+        }
+        40% {
+            transform: translateY(-5px);
+            opacity: 1;
+        }
+    }
+
+    @keyframes fadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 700px) {
+        .assistant-card {
+            height: 92vh;
+            min-height: 720px;
+            padding: 16px;
+        }
+
+        .travel-hero {
+            padding: 27px 20px;
+        }
+
+        .travel-hero::after {
+            right: 15px;
+            font-size: 75px;
+        }
+
+        .chat-panel #conversation {
+            min-height: 320px;
+        }
+
+        .chat-panel .form-bottom {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .chat-panel .submit-button {
+            width: 100%;
+        }
+
+        .new-chat-button {
+            margin-left: 0;
+        }
+
+        .chat-bubble {
+            max-width: 95%;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .typing-dots span {
+            animation: none;
+            opacity: .7;
+        }
+
+        .assistant-card,
+        .travel-hero,
+        .chat-bubble {
+            animation: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="back-dashboard">
+    <a href="{% url 'dashboard' %}">
+        <span>←</span> Back to Dashboard
+    </a>
+</div>
+
+<section class="travel-hero">
+    <div class="badge">✦ YOUR PERSONAL TRAVEL ASSISTANT</div>
+
+    <h2>
+        Your next journey starts<br>
+        with <span>a simple conversation.</span>
+    </h2>
+
+    <p>
+        Discover destinations, explore places to visit, find accommodation,
+        and get help with your travel plans across India.
+    </p>
+</section>
+
+<main>
+<section class="assistant-card" id="assistant">
+
+    <div class="assistant-heading">
+        <div class="assistant-icon">✦</div>
+
+        <div>
+            <h3>Travel Assistant</h3>
+            <p>A local travel guide that remembers your destination.</p>
+        </div>
+
+        <a href="/agent/?new=1" class="new-chat-button">
+            ＋ New Conversation
         </a>
-        <nav class="nav-links">
-            <a href="/agent/" class="active">AI Travel Agent</a>
-            <a href="#services">Explore Services</a>
-            <a href="#assistant" class="nav-button">Plan a Trip ↗</a>
-        </nav>
-    </header>
-    <section class="hero">
-        <div class="badge">✦ YOUR PERSONAL TRAVEL ASSISTANT</div>
-        <h2>
-            Your next journey starts<br>
-            with <span>a simple conversation.</span>
-        </h2>
-        <p>
-            Discover destinations, explore places to visit, find accommodation,
-            and get help with your travel plans across India.
-        </p>
-    </section>
-    <main>
-        <section class="assistant-card" id="assistant">
-            <div class="assistant-heading">
-                <div class="assistant-icon">✦</div>
-                <div>
-                    <h3>Travel Assistant</h3>
-                    <p>A local travel guide that remembers your destination.</p>
-                </div>
-                <a href="/agent/?new=1" class="new-chat-button">＋ New Conversation</a>
+    </div>
+
+    <div class="chat-panel">
+
+        <div class="response" id="conversation" aria-live="polite">
+
+            <div class="response-title">
+                <span>✦</span>
+                <h3>Conversation</h3>
             </div>
-            <div class="response" id="conversation" aria-live="polite">
-                <div class="response-title">
-                    <span>✦</span>
-                    <h3>Conversation</h3>
+
+            {% if not conversation %}
+                <div class="chat-bubble assistant-bubble">
+                    <strong>Travel Assistant</strong>
+                    <p>
+                        Hi! I can suggest places and hotels from my local travel guide.
+                        Where would you like to go?
+                    </p>
                 </div>
-                {% if not conversation %}
+            {% endif %}
+
+            {% for turn in conversation %}
+
+                <div class="chat-turn">
+
+                    <div class="chat-bubble user-bubble">
+                        <strong>You</strong>
+                        <p>{{ turn.message }}</p>
+                    </div>
+
                     <div class="chat-bubble assistant-bubble">
                         <strong>Travel Assistant</strong>
-                        <p>Hi! I can suggest places and hotels from my local travel guide. Where would you like to go?</p>
+                        <p>{{ turn.response }}</p>
                     </div>
-                {% endif %}
-                {% for turn in conversation %}
-                    <div class="chat-turn">
-                        <div class="chat-bubble user-bubble">
-                            <strong>You</strong>
-                            <p>{{ turn.message }}</p>
-                        </div>
-                        <div class="chat-bubble assistant-bubble">
-                            <strong>Travel Assistant</strong>
-                            <p>{{ turn.response }}</p>
-                        </div>
-                        {% if turn.route.comparison %}
-                            <section class="route-options">
-                                <h4>🧭 Transport options · {{ turn.route.distance_km }} km</h4>
-                                <p>Distance: {{ turn.route.comparison.distance_source }}</p>
-                                <div class="route-options-grid">
-                                    {% for option in turn.route.comparison.options %}
-                                        <article class="route-option">
-                                            <h5>{{ option.icon }} {{ option.label }}</h5>
-                                            <p>About ₹{{ option.cost }} · {{ option.time_display }}</p>
-                                            <p>{{ option.co2_kg }} kg CO₂</p>
-                                        </article>
-                                    {% endfor %}
-                                </div>
-                                <p>Costs and times are estimates, not live fares or schedules.</p>
-                                <a class="attraction-link" href="{{ turn.route.comparison.compare_url }}">Compare all options ↗</a>
-                            </section>
-                        {% endif %}
-                        {% if turn.attractions %}
-                            <div class="attractions-section">
-                                <h4>📍 Tourist Attractions</h4>
-                                <div class="attractions-grid">
-                                    {% for attraction in turn.attractions %}
-                                        <article class="attraction-card">
-                                            <div class="attraction-details">
-                                                <span class="attraction-category">{{ attraction.category }}</span>
-                                                <h5>{{ attraction.name }}</h5>
-                                                <p>{{ attraction.description }}</p>
-                                                {% if attraction.website_url %}
-                                                    <a class="attraction-link" href="{{ attraction.website_url }}" target="_blank" rel="noopener noreferrer">Visit Official Website ↗</a>
-                                                {% endif %}
-                                                <a class="attraction-link" href="https://www.google.com/maps/search/?api=1&amp;query={{ attraction.name|urlencode }}%2C%20{{ attraction.city|urlencode }}" target="_blank" rel="noopener noreferrer">View on Map ↗</a>
-                                            </div>
-                                        </article>
-                                    {% endfor %}
-                                </div>
+
+                    {% if turn.route.comparison %}
+                        <section class="route-options">
+
+                            <h4>
+                                🧭 Transport options · {{ turn.route.distance_km }} km
+                            </h4>
+
+                            <p>Distance: {{ turn.route.comparison.distance_source }}</p>
+
+                            <div class="route-options-grid">
+                                {% for option in turn.route.comparison.options %}
+                                    <article class="route-option">
+                                        <h5>{{ option.icon }} {{ option.label }}</h5>
+                                        <p>About ₹{{ option.cost }} · {{ option.time_display }}</p>
+                                        <p>{{ option.co2_kg }} kg CO₂</p>
+                                    </article>
+                                {% endfor %}
                             </div>
-                        {% endif %}
-                        {% if turn.hotels %}
-                            <div class="attractions-section">
-                                <h4>🏨 Hotels</h4>
-                                <div class="attractions-grid">
-                                    {% for hotel in turn.hotels %}
-                                        <article class="attraction-card">
-                                            <div class="attraction-details">
-                                                <span class="attraction-category">Hotel · {{ hotel.city }}</span>
-                                                <h5>{{ hotel.name }}</h5>
-                                                <p>{{ hotel.description }}</p>
-                                                {% if hotel.booking_url %}
-                                                    <a class="attraction-link" href="{{ hotel.booking_url }}" target="_blank" rel="noopener noreferrer">Visit Website ↗</a>
-                                                {% endif %}
-                                            </div>
-                                        </article>
-                                    {% endfor %}
-                                </div>
+
+                            <p>Costs and times are estimates, not live fares or schedules.</p>
+
+                            <a class="attraction-link"
+                               href="{{ turn.route.comparison.compare_url }}">
+                                Compare all options ↗
+                            </a>
+                        </section>
+                    {% endif %}
+
+                    {% if turn.attractions %}
+                        <div class="attractions-section">
+
+                            <h4>📍 Tourist Attractions</h4>
+
+                            <div class="attractions-grid">
+                                {% for attraction in turn.attractions %}
+
+                                    <article class="attraction-card">
+                                        <div class="attraction-details">
+
+                                            <span class="attraction-category">
+                                                {{ attraction.category }}
+                                            </span>
+
+                                            <h5>{{ attraction.name }}</h5>
+
+                                            <p>{{ attraction.description }}</p>
+
+                                            {% if attraction.website_url %}
+                                                <a class="attraction-link"
+                                                   href="{{ attraction.website_url }}"
+                                                   target="_blank"
+                                                   rel="noopener noreferrer">
+                                                    Visit Official Website ↗
+                                                </a>
+                                            {% endif %}
+
+                                            <a class="attraction-link"
+                                               href="https://www.google.com/maps/search/?api=1&amp;query={{ attraction.name|urlencode }}%2C%20{{ attraction.city|urlencode }}"
+                                               target="_blank"
+                                               rel="noopener noreferrer">
+                                                View on Map ↗
+                                            </a>
+
+                                        </div>
+                                    </article>
+
+                                {% endfor %}
                             </div>
-                        {% endif %}
-                    </div>
-                {% endfor %}
-            </div>
-            <form method="post" id="chat-form">
-                {% csrf_token %}
-                <label for="travel_request">
-                    Your message
-                </label>
-                <textarea
-                    id="travel_request"
-                    name="travel_request"
-                    placeholder="Hi! Ask me about hotels or places to visit in Bhopal..."
-                    required
-                ></textarea>
-                <div class="form-bottom">
-                    <p class="form-hint">
-                        Ask a follow-up such as “What about hotels?” and I’ll remember the city.
-                    </p>
-                    <button type="submit" class="submit-button" id="send-button">
-                        Send message <span>→</span>
-                    </button>
+                        </div>
+                    {% endif %}
+
+                    {% if turn.hotels %}
+                        <div class="attractions-section">
+
+                            <h4>🏨 Hotels</h4>
+
+                            <div class="attractions-grid">
+                                {% for hotel in turn.hotels %}
+
+                                    <article class="attraction-card">
+                                        <div class="attraction-details">
+
+                                            <span class="attraction-category">
+                                                Hotel · {{ hotel.city }}
+                                            </span>
+
+                                            <h5>{{ hotel.name }}</h5>
+
+                                            <p>{{ hotel.description }}</p>
+
+                                            {% if hotel.booking_url %}
+                                                <a class="attraction-link"
+                                                   href="{{ hotel.booking_url }}"
+                                                   target="_blank"
+                                                   rel="noopener noreferrer">
+                                                    Visit Website ↗
+                                                </a>
+                                            {% endif %}
+
+                                            <a class="predict-price-button"
+                                               href="/hotel-predict/?hotel_name={{ hotel.name|urlencode }}&amp;destination={{ hotel.city|urlencode }}">
+                                                💰 Predict Hotel Price
+                                            </a>
+
+                                        </div>
+                                    </article>
+
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
                 </div>
-            </form>
-            <div class="examples">
-                <p class="examples-title">NEED AN IDEA? TRY THESE</p>
-                <div class="prompt-list">
-                    <button
-                        type="button"
-                        class="prompt"
-                        onclick="usePrompt('I want to travel from Bhopal to Indore')"
-                    >
-                        🚆 Plan a journey
-                    </button>
-                    <button
-                        type="button"
-                        class="prompt"
-                        onclick="usePrompt('Suggest hotels in Jaipur')"
-                    >
-                        🏨 Find hotels
-                    </button>
-                    <button
-                        type="button"
-                        class="prompt"
-                        onclick="usePrompt('Tell me tourist places to visit in Bhopal')"
-                    >
-                        📍 Explore attractions
-                    </button>
-                    <button
-                        type="button"
-                        class="prompt"
-                        onclick="usePrompt('Help me find booking options for a trip to Mumbai')"
-                    >
-                        🎟 Booking assistance
-                    </button>
-                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <form method="post" id="chat-form">
+            {% csrf_token %}
+
+            <label for="travel_request">Your message</label>
+
+            <textarea
+                id="travel_request"
+                name="travel_request"
+                placeholder="Hi! Ask me about hotels or places to visit in Bhopal..."
+                required
+            ></textarea>
+
+            <div class="form-bottom">
+                <p class="form-hint">
+                    Ask a follow-up such as “What about hotels?” and I’ll remember the city.
+                </p>
+
+                <button type="submit" class="submit-button" id="send-button">
+                    Send message <span>→</span>
+                </button>
             </div>
-            <p class="form-hint" style="margin-top: 12px;">
-                This assistant uses local travel data and simple conversation rules; route calculation is handled by Travel Search.
-                <a href="/agent/?new=1">Start a new conversation</a>
-            </p>
-        </section>
-        <section class="services-section" id="services">
-            <div class="section-heading">
-                <h2>Everything for Your Journey</h2>
-                <p>Explore the services designed to make travel planning easier.</p>
-            </div>
-            <div class="services-grid">
-                <article class="service-card">
-                    <div class="service-icon">🚆</div>
-                    <h3>Journey Assistance</h3>
-                    <p>
-                        Tell the assistant about your travel plans and get help
-                        finding relevant journey information.
-                    </p>
-                    <span class="service-label">SMART TRAVEL PLANNING</span>
-                </article>
-                <article class="service-card">
-                    <div class="service-icon">🏨</div>
-                    <h3>Hotel Suggestions</h3>
-                    <p>
-                        Explore accommodation information and find links to
-                        booking services.
-                    </p>
-                    <span class="service-label">ACCOMMODATION</span>
-                </article>
-                <article class="service-card">
-                    <div class="service-icon">📍</div>
-                    <h3>Tourist Attractions</h3>
-                    <p>
-                        Discover interesting places, popular attractions,
-                        and destinations worth exploring.
-                    </p>
-                    <span class="service-label">EXPLORE INDIA</span>
-                </article>
-            </div>
-        </section>
-    </main>
-    <footer>
-        <p>
-            <strong>Smart Travel</strong> &nbsp;|&nbsp;
-            Your companion for smarter travel planning.
-        </p>
-    </footer>
-    <script>
-        function usePrompt(message) {
-            const textarea = document.getElementById("travel_request");
-            textarea.value = message;
-            textarea.focus();
-            textarea.scrollIntoView({
-                behavior: "smooth",
-                block: "center"
-            });
+        </form>
+
+    </div>
+
+    <div class="examples">
+        <p class="examples-title">NEED AN IDEA? TRY THESE</p>
+
+        <div class="prompt-list">
+
+            <button type="button" class="prompt"
+                    onclick="usePrompt('I want to travel from Bhopal to Indore')">
+                🚆 Plan a journey
+            </button>
+
+            <button type="button" class="prompt"
+                    onclick="usePrompt('Suggest hotels in Jaipur')">
+                🏨 Find hotels
+            </button>
+
+            <button type="button" class="prompt"
+                    onclick="usePrompt('Tell me tourist places to visit in Bhopal')">
+                📍 Explore attractions
+            </button>
+
+            <button type="button" class="prompt"
+                    onclick="usePrompt('Help me find booking options for a trip to Mumbai')">
+                🎟 Booking assistance
+            </button>
+
+        </div>
+    </div>
+
+    <p class="form-hint">
+        This assistant uses local travel data and simple conversation rules;
+        route calculation is handled by Travel Search.
+        <a href="/agent/?new=1">Start a new conversation</a>
+    </p>
+
+</section>
+</main>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const conversationPanel = document.getElementById("conversation");
+    const messageInput = document.getElementById("travel_request");
+    const chatForm = document.getElementById("chat-form");
+    const sendButton = document.getElementById("send-button");
+
+    conversationPanel.scrollTop = conversationPanel.scrollHeight;
+
+    function usePrompt(message) {
+        messageInput.value = message;
+        messageInput.focus();
+        messageInput.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    }
+
+    function createElement(tag, className, text) {
+        const element = document.createElement(tag);
+        element.className = className;
+        element.textContent = text;
+        return element;
+    }
+
+    function addBubble(speaker, message, className) {
+        const bubble = createElement("div", "chat-bubble " + className, "");
+        const title = createElement("strong", "", speaker);
+        const text = createElement("p", "", message);
+
+        bubble.appendChild(title);
+        bubble.appendChild(text);
+
+        conversationPanel.appendChild(bubble);
+    }
+
+    function showTyping() {
+        const bubble = createElement("div", "chat-bubble assistant-bubble typing-bubble", "");
+        bubble.id = "typing-indicator";
+
+        const title = createElement("strong", "", "Travel Assistant");
+        const row = createElement("div", "typing-row", "");
+        const dots = createElement("div", "typing-dots", "");
+
+        for (let i = 0; i < 3; i++) {
+            dots.appendChild(createElement("span", "", ""));
         }
-        function addBubble(container, speaker, message, className) {
-            const bubble = document.createElement("div");
-            bubble.className = `chat-bubble ${className}`;
-            const title = document.createElement("strong");
-            title.textContent = speaker;
-            const text = document.createElement("p");
-            text.textContent = message;
-            bubble.append(title, text);
-            container.appendChild(bubble);
+
+        const text = createElement("span", "typing-text", "Thinking…");
+
+        row.appendChild(dots);
+        row.appendChild(text);
+
+        bubble.appendChild(title);
+        bubble.appendChild(row);
+
+        conversationPanel.appendChild(bubble);
+        conversationPanel.scrollTop = conversationPanel.scrollHeight;
+    }
+
+    function hideTyping() {
+        const typingBubble = document.getElementById("typing-indicator");
+
+        if (typingBubble) {
+            typingBubble.remove();
         }
-        function addLink(container, label, url) {
-            if (!url) return;
-            try {
-                const parsedUrl = new URL(url);
-                if (!["http:", "https:"].includes(parsedUrl.protocol)) return;
-                const link = document.createElement("a");
-                link.className = "attraction-link";
-                link.href = parsedUrl.href;
-                link.target = "_blank";
-                link.rel = "noopener noreferrer";
-                link.textContent = label;
-                container.appendChild(link);
-            } catch {
-                return;
-            }
+    }
+
+    function addLink(container, label, url) {
+        if (!url) return;
+
+        let parsedUrl;
+
+        try {
+            parsedUrl = new URL(url);
+        } catch (error) {
+            console.warn("Skipping invalid travel link:", error);
+            return;
         }
-        function addCards(container, data) {
-            const sections = [
-                { key: "attractions", title: "📍 Tourist Attractions" },
-                { key: "hotels", title: "🏨 Hotels" }
-            ];
-            sections.forEach(({ key, title }) => {
-                if (!data[key] || !data[key].length) return;
-                const section = document.createElement("div");
-                section.className = "attractions-section";
-                const heading = document.createElement("h4");
-                heading.textContent = title;
-                const grid = document.createElement("div");
-                grid.className = "attractions-grid";
-                data[key].forEach((item) => {
-                    const card = document.createElement("article");
-                    card.className = "attraction-card";
-                    const details = document.createElement("div");
-                    details.className = "attraction-details";
-                    const category = document.createElement("span");
-                    category.className = "attraction-category";
-                    category.textContent = key === "hotels"
-                        ? `Hotel · ${item.city}`
-                        : item.category;
-                    const name = document.createElement("h5");
-                    name.textContent = item.name;
-                    const description = document.createElement("p");
-                    description.textContent = item.description;
-                    details.append(category, name, description);
-                    if (key === "hotels") {
-                        addLink(details, "Visit Website ↗", item.booking_url);
-                    } else {
-                        addLink(details, "Visit Official Website ↗", item.website_url);
-                        addLink(
-                            details,
-                            "View on Map ↗",
-                            `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.name}, ${item.city}`)}`
-                        );
-                    }
-                    card.appendChild(details);
-                    grid.appendChild(card);
-                });
-                section.append(heading, grid);
-                container.appendChild(section);
-            });
+
+        if (
+            parsedUrl.protocol !== "http:" &&
+            parsedUrl.protocol !== "https:"
+        ) {
+            return;
         }
-        function addRouteOptions(container, route) {
-            if (!route || !route.comparison) return;
-            const section = document.createElement("section");
-            section.className = "route-options";
-            const heading = document.createElement("h4");
-            heading.textContent = `🧭 Transport options · ${route.distance_km} km`;
-            const distanceSource = document.createElement("p");
-            distanceSource.textContent = `Distance: ${route.comparison.distance_source}`;
-            const grid = document.createElement("div");
-            grid.className = "route-options-grid";
-            route.comparison.options.forEach((option) => {
-                const card = document.createElement("article");
-                card.className = "route-option";
-                const name = document.createElement("h5");
-                name.textContent = `${option.icon} ${option.label}`;
-                const costTime = document.createElement("p");
-                costTime.textContent = `About ₹${option.cost} · ${option.time_display}`;
-                const emissions = document.createElement("p");
-                emissions.textContent = `${option.co2_kg} kg CO₂`;
-                card.append(name, costTime, emissions);
-                grid.appendChild(card);
-            });
-            const note = document.createElement("p");
-            note.textContent = "Costs and times are estimates, not live fares or schedules.";
-            section.append(heading, distanceSource, grid, note);
-            const compareUrl = new URL(
-                route.comparison.compare_url,
-                window.location.origin
+
+        const link = createElement("a", "attraction-link", label);
+
+        link.href = parsedUrl.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        container.appendChild(link);
+    }
+
+    function addPredictButton(container, hotel) {
+        const link = createElement(
+            "a",
+            "predict-price-button",
+            "💰 Predict Hotel Price"
+        );
+
+        const params = new URLSearchParams();
+
+        params.set("hotel_name", hotel.name || "");
+        params.set("destination", hotel.city || "");
+
+        const hotelType = hotel.hotel_type || hotel.type || "";
+
+        if (
+            hotelType === "City Hotel" ||
+            hotelType === "Resort Hotel"
+        ) {
+            params.set("hotel_type", hotelType);
+        }
+
+        link.href = "/hotel-predict/?" + params.toString();
+
+        container.appendChild(link);
+    }
+
+    function addCards(data) {
+        addCardSection(
+            data.attractions,
+            "📍 Tourist Attractions",
+            false
+        );
+
+        addCardSection(
+            data.hotels,
+            "🏨 Hotels",
+            true
+        );
+    }
+
+    function addCardSection(items, title, isHotel) {
+        if (!items || items.length === 0) return;
+
+        const section = createElement("div", "attractions-section", "");
+        const heading = createElement("h4", "", title);
+        const grid = createElement("div", "attractions-grid", "");
+
+        section.appendChild(heading);
+
+        for (const item of items) {
+            const card = createElement("article", "attraction-card", "");
+            const details = createElement("div", "attraction-details", "");
+
+            const category = isHotel
+                ? "Hotel · " + (item.city || "")
+                : item.category;
+
+            details.appendChild(
+                createElement("span", "attraction-category", category)
             );
-            if (compareUrl.origin === window.location.origin) {
-                const link = document.createElement("a");
-                link.className = "attraction-link";
-                link.href = compareUrl.href;
-                link.textContent = "Compare all options ↗";
-                section.appendChild(link);
-            }
-            container.appendChild(section);
-        }
-        document.getElementById("travel_request").addEventListener("keydown", (event) => {
-            if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
-            event.preventDefault();
-            document.getElementById("chat-form").requestSubmit();
-        });
-        document.getElementById("chat-form").addEventListener("submit", async (event) => {
-            event.preventDefault();
-            const textarea = document.getElementById("travel_request");
-            const button = document.getElementById("send-button");
-            const message = textarea.value.trim();
-            if (!message) return;
-            const conversation = document.getElementById("conversation");
-            addBubble(conversation, "You", message, "user-bubble");
-            button.disabled = true;
-            try {
-                const response = await fetch("/agent/api/chat/", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ message })
-                });
-                const data = await response.json();
-                if (!response.ok) {
-                    throw new Error(data.error || "The message could not be processed.");
-                }
-                addBubble(conversation, "Travel Assistant", data.message, "assistant-bubble");
-                addRouteOptions(conversation, data.route);
-                addCards(conversation, data);
-                textarea.value = "";
-                conversation.scrollIntoView({ behavior: "smooth", block: "end" });
-            } catch (error) {
-                addBubble(
-                    conversation,
-                    "Travel Assistant",
-                    error.message || "Unable to reach the travel assistant. Please try again.",
-                    "assistant-bubble"
+
+            details.appendChild(
+                createElement("h5", "", item.name || "")
+            );
+
+            details.appendChild(
+                createElement("p", "", item.description || "")
+            );
+
+            if (isHotel) {
+                addLink(details, "Visit Website ↗", item.booking_url);
+                addPredictButton(details, item);
+            } else {
+                addLink(
+                    details,
+                    "Visit Official Website ↗",
+                    item.website_url
                 );
-            } finally {
-                button.disabled = false;
-                textarea.focus();
+
+                const mapUrl =
+                    "https://www.google.com/maps/search/?api=1&query=" +
+                    encodeURIComponent(item.name + ", " + item.city);
+
+                addLink(details, "View on Map ↗", mapUrl);
             }
-        });
-    </script>
-</body>
-</html>
+
+            card.appendChild(details);
+            grid.appendChild(card);
+        }
+
+        section.appendChild(grid);
+        conversationPanel.appendChild(section);
+    }
+
+    function addRouteOptions(route) {
+        if (!route || !route.comparison) return;
+
+        const comparison = route.comparison;
+
+        const section = createElement("section", "route-options", "");
+
+        const heading = createElement(
+            "h4",
+            "",
+            "🧭 Transport options · " + route.distance_km + " km"
+        );
+
+        const distance = createElement(
+            "p",
+            "",
+            "Distance: " + comparison.distance_source
+        );
+
+        const grid = createElement("div", "route-options-grid", "");
+
+        section.appendChild(heading);
+        section.appendChild(distance);
+
+        for (const option of comparison.options) {
+            const card = createElement("article", "route-option", "");
+
+            card.appendChild(
+                createElement("h5", "", option.icon + " " + option.label)
+            );
+
+            card.appendChild(
+                createElement(
+                    "p",
+                    "",
+                    "About ₹" + option.cost + " · " + option.time_display
+                )
+            );
+
+            card.appendChild(
+                createElement("p", "", option.co2_kg + " kg CO₂")
+            );
+
+            grid.appendChild(card);
+        }
+
+        section.appendChild(grid);
+
+        section.appendChild(
+            createElement(
+                "p",
+                "",
+                "Costs and times are estimates, not live fares or schedules."
+            )
+        );
+
+        const compareUrl = new URL(
+            comparison.compare_url,
+            window.location.origin
+        );
+
+        if (compareUrl.origin === window.location.origin) {
+            const link = createElement(
+                "a",
+                "attraction-link",
+                "Compare all options ↗"
+            );
+
+            link.href = compareUrl.href;
+            section.appendChild(link);
+        }
+
+        conversationPanel.appendChild(section);
+    }
+
+    messageInput.addEventListener("keydown", (event) => {
+        if (
+            event.key !== "Enter" ||
+            event.shiftKey ||
+            event.isComposing
+        ) {
+            return;
+        }
+
+        event.preventDefault();
+        chatForm.requestSubmit();
+    });
+
+    chatForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const message = messageInput.value.trim();
+
+        if (!message) return;
+
+        addBubble("You", message, "user-bubble");
+
+        showTyping();
+        sendButton.disabled = true;
+
+        try {
+            const response = await fetch("/agent/api/chat/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ message })
+            });
+
+            const data = await response.json();
+
+            hideTyping();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error || "The message could not be processed."
+                );
+            }
+
+            addBubble(
+                "Travel Assistant",
+                data.message,
+                "assistant-bubble"
+            );
+
+            addRouteOptions(data.route);
+            addCards(data);
+
+            messageInput.value = "";
+
+        } catch (error) {
+            hideTyping();
+
+            addBubble(
+                "Travel Assistant",
+                error.message ||
+                "Unable to reach the travel assistant. Please try again.",
+                "assistant-bubble"
+            );
+
+        } finally {
+            conversationPanel.scrollTop =
+                conversationPanel.scrollHeight;
+
+            sendButton.disabled = false;
+            messageInput.focus();
+        }
+    });
+</script>
+{% endblock %}

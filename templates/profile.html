@@ -1,43 +1,253 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Profile | SmartTravel</title>
-    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
-</head>
-<body class="auth-page">
+{% extends 'base.html' %}
 
-<div class="auth-card">
-    <a href="{% url 'dashboard' %}" class="logo">SmartTravel<span>.</span></a>
+{% block title %}My Profile | SmartTravel{% endblock %}
 
-    <h1>My Profile</h1>
-    <p class="auth-subtitle">Your account information</p>
+{% block page_heading %}My Profile{% endblock %}
 
-    <div class="profile-avatar">
-        {{ request.user.first_name|default:request.user.username|slice:":1"|upper }}
+{% block extra_css %}
+<style>
+/* Profile Page */
+.profile-wrapper {
+    max-width: 900px;
+    margin: 25px auto;
+    animation: profileFade 0.7s ease;
+}
+
+@keyframes profileFade {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.profile-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.profile-heading h1 {
+    font-size: 30px;
+    color: #174d3a;
+    margin-bottom: 8px;
+}
+
+.profile-heading p {
+    color: #718579;
+    font-size: 15px;
+}
+
+/* Main Profile Card */
+.profile-card {
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(52, 130, 91, 0.13);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 15px 40px rgba(32, 91, 64, 0.10);
+}
+
+.profile-cover {
+    height: 145px;
+    background: linear-gradient(120deg, #174d3a, #319b70, #83cdb0);
+    position: relative;
+}
+
+.profile-cover::after {
+    content: "✈";
+    position: absolute;
+    right: 45px;
+    top: 25px;
+    font-size: 75px;
+    color: rgba(255,255,255,0.18);
+    transform: rotate(-15deg);
+}
+
+.profile-main {
+    padding: 0 40px 35px;
+    text-align: center;
+}
+
+/* Avatar */
+.profile-avatar {
+    width: 110px;
+    height: 110px;
+    margin: -55px auto 15px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 6px solid white;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1c684b, #61bd91);
+    color: white;
+    font-size: 42px;
+    font-weight: 700;
+    box-shadow: 0 6px 20px rgba(23, 77, 58, 0.20);
+}
+
+.profile-main h2 {
+    color: #174d3a;
+    font-size: 25px;
+    margin: 8px 0;
+}
+
+.profile-badge {
+    display: inline-block;
+    padding: 7px 16px;
+    border-radius: 30px;
+    background: #e5f6ed;
+    color: #218052;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+/* Details */
+.profile-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 35px;
+    text-align: left;
+}
+
+.detail-box {
+    padding: 20px;
+    background: linear-gradient(135deg, #f3faf5, #f0f7f9);
+    border: 1px solid #e2eee7;
+    border-radius: 15px;
+    transition: all 0.3s ease;
+}
+
+.detail-box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 9px 22px rgba(37, 105, 73, 0.10);
+    border-color: #a6d9bd;
+}
+
+.detail-label {
+    display: block;
+    color: #82968a;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.detail-value {
+    display: block;
+    color: #214c38;
+    font-size: 16px;
+    font-weight: 600;
+    word-break: break-word;
+}
+
+/* Button */
+.profile-actions {
+    margin-top: 30px;
+}
+
+.profile-btn {
+    display: inline-block;
+    padding: 14px 30px;
+    background: linear-gradient(135deg, #176044, #319b70);
+    color: white;
+    text-decoration: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 7px 18px rgba(23, 96, 68, 0.20);
+    transition: all 0.3s ease;
+}
+
+.profile-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 11px 25px rgba(23, 96, 68, 0.28);
+}
+
+@media (max-width: 600px) {
+    .profile-main {
+        padding: 0 18px 25px;
+    }
+
+    .profile-details {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .profile-heading h1 {
+        font-size: 25px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="profile-wrapper">
+
+    <div class="profile-heading">
+        <h1>My Profile 👤</h1>
+        <p>Manage and view your SmartTravel account information.</p>
     </div>
 
-    <div class="profile-detail">
-        <span>Full Name</span>
-        <strong>{{ request.user.first_name|default:"Not provided" }}</strong>
-    </div>
+    <div class="profile-card">
 
-    <div class="profile-detail">
-        <span>Username</span>
-        <strong>{{ request.user.username }}</strong>
-    </div>
+        <div class="profile-cover"></div>
 
-    <div class="profile-detail">
-        <span>Email</span>
-        <strong>{{ request.user.email|default:"Not provided" }}</strong>
-    </div>
+        <div class="profile-main">
 
-    <a href="{% url 'dashboard' %}" class="btn primary-btn full-btn">
-        Back to Dashboard
-    </a>
+            <div class="profile-avatar">
+                {{ request.user.first_name|default:request.user.username|slice:":1"|upper }}
+            </div>
+
+            <h2>{{ request.user.first_name|default:request.user.username }}</h2>
+
+            <span class="profile-badge">✦ SMARTTRAVEL MEMBER</span>
+
+            <div class="profile-details">
+
+                <div class="detail-box">
+                    <span class="detail-label">👤 Full Name</span>
+                    <span class="detail-value">
+                        {{ request.user.first_name|default:"Not provided" }}
+                    </span>
+                </div>
+
+                <div class="detail-box">
+                    <span class="detail-label">🪪 Username</span>
+                    <span class="detail-value">
+                        {{ request.user.username }}
+                    </span>
+                </div>
+
+                <div class="detail-box">
+                    <span class="detail-label">✉ Email Address</span>
+                    <span class="detail-value">
+                        {{ request.user.email|default:"Not provided" }}
+                    </span>
+                </div>
+
+                <div class="detail-box">
+                    <span class="detail-label">🔐 Account Status</span>
+                    <span class="detail-value">Active Account ✓</span>
+                </div>
+
+            </div>
+
+            <div class="profile-actions">
+                <a href="{% url 'dashboard' %}" class="profile-btn">
+                    ← Back to Dashboard
+                </a>
+            </div>
+
+        </div>
+    </div>
 </div>
 
-</body>
-</html>
+{% endblock %}
