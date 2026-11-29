@@ -2,3 +2,9 @@ django
 python-dotenv
 requests
 scikit-learn
+dj-database-url
+psycopg[binary]
+whitenoise
+gunicorn
+pandas
+joblib

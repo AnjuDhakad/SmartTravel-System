@@ -1,0 +1,28 @@
+databases:
+  - name: smarttravel-db
+    plan: free
+    databaseName: smarttravel
+    user: smarttravel
+    region: singapore
+
+services:
+  - type: web
+    name: smarttravel-system
+    runtime: python
+    plan: free
+    region: singapore
+    branch: master
+    buildCommand: bash build.sh
+    startCommand: gunicorn SmartTravel.wsgi:application --bind 0.0.0.0:$PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.14.10"
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: smarttravel-db
+          property: connectionString
