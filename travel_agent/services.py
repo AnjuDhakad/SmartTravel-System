@@ -30,8 +30,13 @@ def find_city(name):
 
     try:
         city = geocode_city(name)
-    except TravelAPIError:
-        city = None
+    except TravelAPIError as exc:
+        return {
+            "found": False,
+            "city": None,
+            "suggestions": [],
+            "error": str(exc),
+        }
 
     if city:
         return {"found": True, "city": city, "suggestions": []}
@@ -303,8 +308,11 @@ def process_travel_request(message, previous_city=None):
         city_lookup = find_city(destination_city)
         if not city_lookup["found"]:
             messages.append(
-                f"I couldn't find {destination_city} on the map. "
-                "Please check the spelling of the city."
+                city_lookup.get("error")
+                or (
+                    f"I couldn't find {destination_city} on the map. "
+                    "Please check the spelling of the city."
+                )
             )
 
     if "hotel" in intents and city_lookup and city_lookup["found"]:

@@ -3,7 +3,7 @@ from unittest.mock import Mock, patch
 
 from django.test import TestCase
 
-from .api_clients import LanguageModelError, understand_message
+from .api_clients import LanguageModelError, TravelAPIError, understand_message
 from travel.routes import RouteAPIError
 from .services import process_travel_request
 
@@ -349,3 +349,22 @@ class TravelAgentChatViewTests(TestCase):
         self.assertContains(conversation_page, "Transport options")
         self.assertContains(conversation_page, "190.0 km")
         self.assertContains(conversation_page, "Compare all options")
+
+
+class PlacesLookupConfigurationTests(TestCase):
+    @patch("travel_agent.services.geocode_city")
+    @patch("travel_agent.services.understand_message")
+    def test_missing_places_key_is_not_reported_as_unknown_city(
+        self, understand, geocode_city
+    ):
+        geocode_city.side_effect = TravelAPIError(
+            "OPENTRIPMAP_API_KEY is not set. Add it to your environment first."
+        )
+        understand.return_value = fake_understanding(["places"], city="Mumbai")
+
+        result = process_travel_request("Places to visit in Mumbai")
+
+        self.assertFalse(result["success"])
+        self.assertIn("OPENTRIPMAP_API_KEY is not set", result["message"])
+        self.assertNotIn("couldn't find Mumbai", result["message"])
+        geocode_city.assert_called_once_with("Mumbai")
